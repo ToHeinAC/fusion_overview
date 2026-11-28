@@ -26,9 +26,15 @@ commit of each vendored skill is in [.claude/skills.toml](.claude/skills.toml).
 - Source: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
 - License: MIT, Copyright (c) 2024 Next Level Builder
 
+## Natural Earth
+- Used in: `web/fusion-map.html`, the country outlines of the Europe map (1:50m Admin-0
+  countries, clipped to the map area and simplified)
+- Source: https://www.naturalearthdata.com
+- License: public domain
+
 ## MIT License text
 
-Applies to each source above, with its copyright line:
+Applies to each MIT-licensed source above, with its copyright line:
 
 ```
 Permission is hereby granted, free of charge, to any person obtaining a copy

@@ -1,0 +1,147 @@
+"""The data layer of web/fusion-map.html: shipped blocks parse and validate, each rule fires."""
+
+import copy
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from app.fusion_data import validate
+
+HTML = Path(__file__).resolve().parents[1] / "web" / "fusion-map.html"
+
+
+def read_block(block_id: str) -> Any:
+    html = HTML.read_text(encoding="utf-8")
+    pattern = rf'<script type="application/json" id="{block_id}">(.*?)</script>'
+    match = re.search(pattern, html, re.DOTALL)
+    assert match, f"no {block_id} block in {HTML.name}"
+    return json.loads(match.group(1))
+
+
+@pytest.fixture(scope="module")
+def schema() -> Any:
+    return read_block("fusion-schema")
+
+
+@pytest.fixture(scope="module")
+def shipped() -> Any:
+    return read_block("fusion-data")
+
+
+DEVICE: dict[str, Any] = {
+    "id": "test-tokamak",
+    "name": "Test Tokamak",
+    "kind": "device",
+    "region": "europe",
+    "country": "DE",
+    "city": "Garching",
+    "description": "A synthetic machine.",
+    "website": "https://example.org",
+    "checked": "2026-11-28",
+    "approach": "tokamak",
+    "status": "operating",
+    "lat": 48.26,
+    "lon": 11.67,
+}
+
+
+def data_with(**changes: Any) -> dict[str, Any]:
+    """One valid device with ``changes`` applied; a value of None removes the field."""
+    entry = copy.deepcopy(DEVICE)
+    for key, value in changes.items():
+        if value is None:
+            entry.pop(key, None)
+        else:
+            entry[key] = value
+    return {"updated": "2026-11-28", "entries": [entry]}
+
+
+def test_shipped_data_is_valid(shipped: Any, schema: Any) -> None:
+    assert validate(shipped, schema) == []
+
+
+def test_shipped_seed_size_and_fields(shipped: Any) -> None:
+    entries = shipped["entries"]
+    europe = [e for e in entries if e["region"] == "europe" and e["kind"] in {"device", "company"}]
+    assert 20 <= len(europe) <= 30
+    assert all(e.get("website") and e.get("checked") for e in entries)
+
+
+def test_synthetic_entry_is_valid(schema: Any) -> None:
+    assert validate(data_with(), schema) == []
+
+
+@pytest.mark.parametrize(
+    ("changes", "error"),
+    [
+        ({"website": None}, "Entry 'test-tokamak': missing field 'website'"),
+        ({"status": None}, "Entry 'test-tokamak': missing field 'status'"),
+        ({"lat": None}, "Entry 'test-tokamak': missing field 'lat'"),
+        ({"kind": "reactor"}, "Entry 'test-tokamak': kind 'reactor' unknown"),
+        ({"approach": "pinch"}, "Entry 'test-tokamak': approach 'pinch' unknown"),
+        ({"status": "running"}, "Entry 'test-tokamak': status 'running' unknown"),
+        ({"region": "mars"}, "Entry 'test-tokamak': region 'mars' unknown"),
+        (
+            {"website": "http://example.org"},
+            "Entry 'test-tokamak': website 'http://example.org' is not an https URL",
+        ),
+        (
+            {"news_url": "ftp://example.org"},
+            "Entry 'test-tokamak': news_url 'ftp://example.org' is not an https URL",
+        ),
+        (
+            {"sources": ["https://example.org", "example.org"]},
+            "Entry 'test-tokamak': sources 'example.org' is not an https URL",
+        ),
+        (
+            {"checked": "2026-13-01"},
+            "Entry 'test-tokamak': checked '2026-13-01' is not a date (YYYY-MM-DD)",
+        ),
+        (
+            {"checked": "28.11.2026"},
+            "Entry 'test-tokamak': checked '28.11.2026' is not a date (YYYY-MM-DD)",
+        ),
+        (
+            {"lon": -30.0},
+            "Entry 'test-tokamak': position lat 48.26, lon -30.0 is outside the Europe map area",
+        ),
+        (
+            {"lat": 72},
+            "Entry 'test-tokamak': position lat 72, lon 11.67 is outside the Europe map area",
+        ),
+        (
+            {"lat": "48"},
+            "Entry 'test-tokamak': position lat '48', lon 11.67 is outside the Europe map area",
+        ),
+    ],
+)
+def test_validate_reports_rule_by_entry_id(
+    schema: Any, changes: dict[str, Any], error: str
+) -> None:
+    assert validate(data_with(**changes), schema) == [error]
+
+
+def test_duplicate_id(schema: Any) -> None:
+    data = data_with()
+    data["entries"].append(copy.deepcopy(DEVICE))
+    assert validate(data, schema) == ["Entry 'test-tokamak': duplicate id"]
+
+
+def test_kind_specific_required_field(schema: Any) -> None:
+    data = data_with(kind="company", flagship=None)
+    assert validate(data, schema) == ["Entry 'test-tokamak': missing field 'flagship'"]
+
+
+def test_non_europe_entry_needs_no_position(schema: Any) -> None:
+    assert validate(data_with(region="americas", lat=None, lon=None), schema) == []
+
+
+def test_malformed_top_level(schema: Any) -> None:
+    assert validate([], schema) == ["Data must be an object with 'updated' and 'entries'"]
+    assert validate({"updated": "today", "entries": ["x"]}, schema) == [
+        "updated 'today' is not a date (YYYY-MM-DD)",
+        "Entry #1: not an object",
+    ]
