@@ -1,7 +1,7 @@
 [project]
-name = "claude-dev-schema"
+name = "fusion_overview"
 version = "0.1.0"
-description = "Blueprint for precise, token-efficient Python development with Claude Code."
+description = "The Overview on the State of Nuclear Fusion using Claude Code."
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.11"
