@@ -29,8 +29,9 @@ on request, or the user exports it, edits it by hand and imports it, and the cha
   the data. It works when opened by double-click (`file://`), with no network except fonts.
 - **Data layer:** `<script type="application/json" id="fusion-data">` holds the entries;
   `<script type="application/json" id="fusion-schema">` holds the allowed values (`kind`,
-  `approach`, `status`, `region`, `topics`). Both the page's import check and the Python tests read
-  the schema block, so the rules exist once.
+  `approach`, `status`, `region`, `topics`), the required fields per kind (`required`), the kinds
+  that need coordinates in Europe (`map_kinds`) and the map area (`europe_bounds`). Both the page's
+  import check and the Python tests read the schema block, so the rules exist once.
 - **Design system:** [design-system/fusion-map/MASTER.md](design-system/fusion-map/MASTER.md)
   (data-dense dashboard, blue data and amber highlights, Fira Sans/Fira Code). Only its colors,
   fonts and spacing; web fonts from Google Fonts with system fallbacks, same layout offline.
@@ -73,7 +74,9 @@ Criteria marked **[test]** are pytest tests; **[eye]** are checked in the browse
 screenshot (the `run` skill) and reported.
 
 ### M1 — Europe map with machines and companies
-- **Status:** planned <!-- planned | in progress | done (verified by: <tests>) -->
+- **Status:** in progress: built; [test] green (`tests/test_fusion_data.py`), [eye] checked in
+  headless Chrome 2026-11-28; done once the user has reviewed the seed data
+  <!-- planned | in progress | done (verified by: <tests>) -->
 - **Deliverable:** `web/fusion-map.html` with the tab bar (Map active; Companies and Research
   disabled until M6/M7), the Europe SVG map, dots for every `device` and `company` with
   `region: "europe"`, legend, detail drawer, the four approach checkboxes; seed data of 20–30
@@ -103,7 +106,7 @@ screenshot (the `run` skill) and reported.
   - [test] Every shipped entry has `website` and `checked`.
   - [eye] Each European device/company appears as one dot at its coordinates; status is shown by
     shape: operating = filled circle, under construction = ring, planned = dashed ring, shut down =
-    gray filled circle; the legend explains all four.
+    gray filled circle with a white slash; the legend explains all four.
   - [eye] Hover shows the name; click, or Tab to the dot and Enter/Space, opens the right drawer
     with name, kind (companies with a "private" badge), approach, status, city/country,
     description, operator and research topics (devices), flagship and milestones, and links
