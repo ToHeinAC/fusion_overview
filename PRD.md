@@ -74,8 +74,8 @@ Criteria marked **[test]** are pytest tests; **[eye]** are checked in the browse
 screenshot (the `run` skill) and reported.
 
 ### M1 — Europe map with machines and companies
-- **Status:** in progress: built; [test] green (`tests/test_fusion_data.py`), [eye] checked in
-  headless Chrome 2026-11-28; done once the user has reviewed the seed data
+- **Status:** done (verified by: `tests/test_fusion_data.py`; [eye] checked in headless Chrome
+  2026-11-28; seed data reviewed by the user 2026-11-29)
   <!-- planned | in progress | done (verified by: <tests>) -->
 - **Deliverable:** `web/fusion-map.html` with the tab bar (Map active; Companies and Research
   disabled until M6/M7), the Europe SVG map, dots for every `device` and `company` with
