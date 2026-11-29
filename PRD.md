@@ -124,7 +124,8 @@ screenshot (the `run` skill) and reported.
 - **Dependencies:** design system (exists).
 
 ### M2 — Zoom and pan
-- **Status:** planned
+- **Status:** done (verified by: [eye] in headless Chromium 2026-11-29 at 1440 and 900 px:
+  wheel/button/key zoom, drag pan, clamping, limits, click vs drag, focus pan; no [test] by design)
 - **Deliverable:** zoom and pan on the Europe map, so dense regions such as Munich/Garching or
   Culham/Oxford can be looked at closely. Done by changing the SVG `viewBox`, without a map library.
 - **Acceptance criteria:** (UI only, no [test] criterion: nothing here is reachable from Python)
