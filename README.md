@@ -1,102 +1,82 @@
-# claude-dev-schema
+# Fusion Map
 
-A GitHub template for Python projects built with Claude Code. It follows the
-[Claude Code best practices](https://code.claude.com/docs/en/best-practices): a short instruction
-file with only what Claude can't see in the code, one executable quality gate as the definition of
-done, and hooks only for the rules that can't have exceptions. Everything else is left to Claude
-Code's defaults.
+One page that shows where nuclear fusion stands in Europe: the public machines, the privately
+funded companies, what they build and how far they are. It is a single HTML file,
+[`web/fusion-map.html`](web/fusion-map.html), that opens by double-click and works offline (only the
+web fonts need a network; without it the page falls back to system fonts).
 
-## What a new project gets
+## Using the map
 
-- **A spec-first loop.** `/spec` interviews you and writes `PRD.md` with testable milestones.
-  Claude builds one milestone per session, test first, and a read-only reviewer checks the result.
-- **One quality gate** (ruff, pyright strict, pytest with 85 % branch coverage, secret scan) that
-  runs when Claude stops, on every commit and in CI.
-- **One skill per job** from superpowers, Matt Pocock's skills, ponytail and UI UX Pro Max,
-  pinned to releases and capped at about 200 tokens per session.
-- **Small code by default:** reuse before new code, nothing nobody asked for (ponytail rules).
-- **Clean UI** for apps with an interface: one design system, wireframes before screens, and
-  accessibility as part of done.
-- **A harness that stays current:** `/harness-review` checks Anthropic's guidance and the skill
-  releases every month.
+- **Dots** mark machines (blue) and companies (amber) at their site or headquarters. The shape gives
+  the status: filled = operating, ring = under construction, dashed ring = planned, gray with a
+  slash = shut down. Dots at the same place fan out around it, with a thin line to the true position.
+- **Click a dot** (or Tab to it and press Enter) for the detail drawer: approach, status, operator
+  or flagship, milestones, links and the date the facts were checked. Esc closes it.
+- **Zoom and pan:** mouse wheel or trackpad pinch, drag to pan, or the +, −, reset buttons in the
+  map corner. With the map focused: `+`/`−` zoom, arrow keys pan, `0` resets.
+- **Filter** by approach with the checkboxes above the map.
+- **Update the data** by asking Claude Code in this repo ("add X", "Y reached first plasma"); it
+  edits the data block, records sources and the checked date, and runs the validation.
+  Export, edit and import of the data in the page arrive with milestone M5.
 
-**Start here: [docs/PLAYBOOK.md](docs/PLAYBOOK.md) (one page). Step by step with reasons:
-[docs/HOWTO.md](docs/HOWTO.md).**
+## The European fusion landscape
 
-## Quickstart
+As of the shipped data (updated 2026-11-28): 15 public machines and 8 companies.
 
-1. On GitHub, click **Use this template**, then clone your new repository.
-2. `uv sync && uv run pre-commit install`
-3. `uv run pre-commit run --all-files` must pass.
-4. Set `name` and `description` in `pyproject.toml`, then start `claude` in the repo.
+| Approach | How it confines the plasma | Machines | Companies |
+|---|---|---|---|
+| Tokamak | Magnetic torus; part of the field comes from a current in the plasma | JET, MAST Upgrade, STEP, ITER, WEST, ASDEX Upgrade, TCV, COMPASS Upgrade, DTT, FTU, SMART | Tokamak Energy |
+| Stellarator | Magnetic torus shaped entirely by twisted external coils, built for steady state | Wendelstein 7-X, TJ-II | Proxima Fusion, Gauss Fusion, Renaissance Fusion |
+| Inertial (ICF) | A fuel pellet compressed and heated in nanoseconds by lasers or a projectile | Laser Mégajoule | First Light Fusion, Marvel Fusion, Focused Energy |
+| Other | Alternative magnetic concepts (reversed field pinch, magnetic mirror) | RFX-mod2 | Novatron Fusion |
 
-Requirements: [uv](https://docs.astral.sh/uv/), git and Claude Code. uv installs Python itself.
+| Status | Entries |
+|---|---|
+| Operating (11) | MAST Upgrade, WEST, Laser Mégajoule, Wendelstein 7-X, ASDEX Upgrade, TCV, TJ-II, SMART; Tokamak Energy, First Light Fusion, Novatron Fusion |
+| Under construction (6) | ITER, COMPASS Upgrade, DTT, RFX-mod2; Marvel Fusion, Renaissance Fusion |
+| Planned (4) | STEP; Proxima Fusion, Gauss Fusion, Focused Energy |
+| Shut down (2) | JET (2023), FTU |
 
-## Layout
+By country: Germany 6, United Kingdom 5, France 4, Italy 3, Spain 2, Switzerland, Czechia and
+Sweden 1 each. For companies the status is that of their flagship machine. Every entry links its
+website and sources in the drawer; figures go stale, so check the "facts checked" date.
 
+Coming next ([PRD.md](PRD.md)): players in the Americas and Asia & Middle East (M3), venture
+investors (M4), export/import (M5), a company table ranked by funding (M6) and research institutes
+by engineering topic (M7).
+
+## Technical design
+
+- **One self-contained file.** Markup, CSS, JavaScript, the map outlines and the data live in
+  `web/fusion-map.html`. No server, no build step, no JS or CSS libraries.
+- **Data layer.** `<script type="application/json" id="fusion-data">` holds the entries;
+  `id="fusion-schema"` holds the allowed values, the required fields per kind and the map area.
+  The page and the Python validation both read the schema block, so the rules exist once. The
+  data model is in [PRD.md §3](PRD.md#3-constraints).
+- **Map.** Natural Earth 1:50m country outlines as inline SVG, projected as
+  `x = lon · cos(52°)`, `y = −lat` over 25°W–45°E, 34°N–71°N. Zoom (1×–12×) and pan only change the
+  SVG `viewBox`; dots are redrawn at constant screen size and the fan-out is recomputed each time.
+- **Validation.** [`src/app/fusion_data.py`](src/app/fusion_data.py) checks the data against the
+  schema (required fields, allowed values, unique ids, https URLs, dates, coordinates inside the
+  map). [`tests/test_fusion_data.py`](tests/test_fusion_data.py) runs it on the shipped data and on
+  one synthetic fixture per rule. UI behavior is checked in a browser, not by automated tests.
+- **Design.** Colors, fonts (Fira Sans, Fira Code) and spacing from
+  [design-system/fusion-map/MASTER.md](design-system/fusion-map/MASTER.md). Status is never shown
+  by color alone, and everything works by keyboard.
+
+## Development
+
+Requirements: [uv](https://docs.astral.sh/uv/) and git; uv installs Python itself.
+
+```bash
+uv sync && uv run pre-commit install     # once per clone
+uv run pytest tests/test_fusion_data.py -q
+uv run pre-commit run --all-files        # full gate: ruff, pyright, pytest with coverage, secret scan
 ```
-AGENTS.md            facts and rules for AI coding tools (Claude Code via CLAUDE.md, Codex natively)
-CLAUDE.md            imports AGENTS.md
-PRD.md               spec template: goals, non-goals, milestones with status and acceptance criteria
-docs/PLAYBOOK.md     one-page usage playbook: every command, in order
-docs/HOWTO.md        step-by-step workflow with reasons
-docs/architecture.md code layers, gate flow, harness design decisions
-docs/harness-review.md review state and decision log of /harness-review
-src/app/             code (the slugify example is a placeholder); UI goes in src/app/ui/
-tests/               pytest suite (offline), the docs checks and the skill checks
-scripts/sync_skills.py           copies the vendored skills from upstream at the pinned refs
-.claude/settings.json            shared permissions, hooks and skill visibility (skillOverrides)
-.claude/hooks/                   format-on-edit, Stop-gate and review-reminder scripts (tested)
-.claude/skills.toml              vendored skills: upstream repo, pinned commit, paths
-.claude/skills/                  this repo's skills (spec, commit-git, harness-review) and the vendored ones
-.claude/rules/ui.md              UI rules, loaded only when Claude touches UI files
-.claude/agents/reviewer.md       read-only reviewer that checks a diff against PRD.md
-.pre-commit-config.yaml          the quality gate
-.github/workflows/ci.yml         runs the gate on Python 3.11 and 3.14
-```
 
-## Where each rule is enforced
-
-| Rule | Edit hook | Stop hook | Commit | CI |
-|---|---|---|---|---|
-| Formatting (ruff) | yes | yes | yes | yes |
-| Lint, complexity ≤ 10, ≤ 50 statements per function (ruff); types (pyright, strict in `src/`) | | yes | yes | yes |
-| Tests, branch coverage ≥ 85 %, suite ≤ 60 s | | yes | yes | yes |
-| Doc size limits (AGENTS.md ≤ 100 lines), no broken local links | | yes | yes | yes |
-| Skill listing ≤ 1,600 characters, vendored skills present, rules path-scoped | | yes | yes | yes |
-| No `.env` files, no private keys | | yes | yes | yes |
-| Secret scan of staged changes (gitleaks) | | | yes | |
-
-The Stop hook runs only when `.py` files changed. Permission rules add: Claude can't read `.env`,
-can't pass `--no-verify`, and asks before `git push`. The numbers live in `pyproject.toml`. Process
-rules (tests first, docs in the same change) are in [AGENTS.md](AGENTS.md) and are checked in review.
-Details: [docs/architecture.md](docs/architecture.md).
-
-## Skills, agents and add-ons
-
-One skill per job, vendored from four collections at pinned releases
-([why these](docs/architecture.md#skills), [how to use them](docs/PLAYBOOK.md#commands-by-situation)).
-Together they add under 800 characters (about 200 tokens) to every session; the rest loads only
-when used.
-
-- [Matt Pocock's skills](https://github.com/mattpocock/skills): `grilling` and `/grill-me` (agree
-  on what to build), `tdd` with `codebase-design` (seams, deep modules), `diagnosing-bugs`,
-  `/handoff`.
-- [ponytail](https://github.com/DietrichGebert/ponytail): the smallest-change rules in `AGENTS.md`,
-  `/ponytail [lite|full|ultra]`, `/ponytail-review` (review with a lean delta), `/ponytail-audit`.
-- [superpowers](https://github.com/obra/superpowers): `receiving-code-review` (check each finding
-  before acting on it).
-- [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill): `ui-ux-pro-max` (design
-  system, styles, palettes, fonts, UX rules), loaded with UI files through `.claude/rules/ui.md`.
-- This repo: `/spec` (idea to `PRD.md`), `/commit-git` (small commits through the gate, only you
-  start it), `/harness-review` (checks Anthropic's guidance and the pinned skill releases, decides
-  changes with you; a reminder appears after 30 days), and the read-only `reviewer` agent
-  (`have the reviewer compare the diff against M1 in PRD.md`).
-- Claude Code built-ins: `/code-review`, `/security-review`, `/verify`, `/simplify`, `/init`,
-  `/doctor`, `/skill-doctor`.
-- The complete plugins and other frameworks (gsd-core, gstack, OpenSpec) are personal opt-ins:
-  [HOWTO: Optional add-ons](docs/HOWTO.md#optional-add-ons).
+Conventions for contributors and AI coding tools are in [AGENTS.md](AGENTS.md).
 
 ## Credits and license
 
-Apache-2.0, see [LICENSE](LICENSE). Third-party material: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Apache-2.0, see [LICENSE](LICENSE). Map outlines: [Natural Earth](https://www.naturalearthdata.com/)
+(public domain). Third-party material: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
