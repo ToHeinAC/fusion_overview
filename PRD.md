@@ -75,8 +75,8 @@ Top level: `{"updated": "YYYY-MM-DD", "entries": [...]}`. Every entry has `id` (
 
 ## 4. Milestones
 
-Criteria marked **[test]** are pytest tests; **[eye]** are checked in the browser with a
-screenshot (the `run` skill) and reported.
+Criteria marked **[test]** are pytest tests; **[eye]** are checked by eye in the browser and
+reported (a screenshot via the `run` skill, or the user's report; user's choice, 2026-11-30).
 
 ### M1 — Europe map with machines and companies
 - **Status:** done (verified by: `tests/test_fusion_data.py`; [eye] checked in headless Chrome
@@ -245,8 +245,8 @@ screenshot (the `run` skill) and reported.
 
 ### M7 — Research tab with institutes and collaborations
 - **Status:** done (verified by: `tests/test_fusion_data.py`, incl. the page check against
-  `validate` in Node; marked done by the user 2026-11-30, no [eye] check recorded; institute seed
-  data researched 2026-11-30)
+  `validate` in Node; [eye] checked in the browser by the user 2026-11-30; institute seed data
+  accepted by the user 2026-11-30)
 - **Deliverable:** Research tab with one section per schema topic and institute cards in it; seed
   data of about 10 institutes without their own machine (e.g. FZ Jülich, KIT, ENEA, UKAEA
   facilities) with verified collaborations.
@@ -279,7 +279,7 @@ screenshot (the `run` skill) and reported.
   `checked` and, for figures, `sources`; Claude Code researches each entry from public sources and
   the user reviews the seed data before a milestone is marked done.
 - **UI behavior has no automated test** (user's choice, no Playwright). Mitigation: each [eye]
-  criterion is checked with a screenshot and reported per milestone. Revisit if a UI regression
+  criterion is checked by eye and reported per milestone (screenshot or the user's report). Revisit if a UI regression
   slips through twice.
 - **Outline detail when zoomed.** Natural Earth 1:50m borders look coarse at 100×. Accepted:
   dots are what matters; switch to 1:10m only for the visible area if the user finds it ugly.
@@ -291,10 +291,10 @@ screenshot (the `run` skill) and reported.
 - **`usd_m` is a one-time conversion.** It's for ranking only and shown with "≈".
 
 ## 6. Definition of done
-- [ ] M1–M7 done, each with its [test] criteria green and its [eye] criteria reported with a
-      screenshot.
+- [x] M1–M7 done, each with its [test] criteria green and its [eye] criteria checked by eye and
+      reported (screenshot or the user's report).
 - [x] `web/fusion-map.html` opens by double-click and works offline (except web fonts).
-- [ ] Seed data reviewed by the user.
+- [x] Seed data reviewed by the user.
 - [x] README explains opening the map, Export/Edit/Import, and asking Claude Code for updates.
 - [x] Natural Earth credited in THIRD_PARTY_NOTICES.md.
 - [x] `uv run pre-commit run --all-files` passes.
