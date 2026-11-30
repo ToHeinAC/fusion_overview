@@ -10,6 +10,8 @@ from datetime import date
 from typing import Any, cast
 
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+_MONTH = re.compile(r"\d{4}-(0[1-9]|1[0-2])")
+_CURRENCY = re.compile(r"[A-Z]{3}")
 _ENUM_FIELDS = ("kind", "approach", "status", "region")
 _URL_FIELDS = ("website", "news_url")
 _LIST_FIELDS = ("sources", "research_topics", "milestones")
@@ -79,6 +81,34 @@ def _type_errors(entry: Mapping[str, Any]) -> list[str]:
     return errors
 
 
+def _is_positive(value: object) -> bool:
+    return not isinstance(value, bool) and isinstance(value, int | float) and value > 0
+
+
+def _funding_errors(entry: Mapping[str, Any], schema: Mapping[str, Any]) -> list[str]:
+    """``funding`` as the Companies table shows and ranks it: reported amount plus ``usd_m``."""
+    if "funding" not in entry:
+        return []
+    funding = entry["funding"]
+    if not isinstance(funding, dict):
+        return ["funding must be an object"]
+    fields = cast("dict[str, Any]", funding)
+    required = ("amount", "currency", "unit", "as_of", "usd_m")
+    errors = [f"funding missing '{f}'" for f in required if f not in fields]
+    for f in ("amount", "usd_m"):
+        if f in fields and not _is_positive(fields[f]):
+            errors.append(f"funding {f} must be a positive number")
+    if "unit" in fields and fields["unit"] not in schema["funding_unit"]:
+        errors.append(f"funding unit '{fields['unit']}' unknown")
+    currency = fields.get("currency", "EUR")
+    if not (isinstance(currency, str) and _CURRENCY.fullmatch(currency)):
+        errors.append(f"funding currency '{currency}' is not a currency code (e.g. EUR)")
+    as_of = fields.get("as_of", "2000-01")
+    if not (isinstance(as_of, str) and _MONTH.fullmatch(as_of)):
+        errors.append(f"funding as_of '{as_of}' is not a month (YYYY-MM)")
+    return errors
+
+
 def _portfolio_errors(entry: Mapping[str, Any], company_ids: set[object]) -> list[str]:
     portfolio = entry.get("invests_in", [])
     if not isinstance(portfolio, list):
@@ -112,6 +142,6 @@ def validate(data: Any, schema: Mapping[str, Any]) -> list[str]:
             errors.append(f"{label}: duplicate id")
         seen.add(fields.get("id"))
         messages = _entry_errors(fields, schema) + _type_errors(fields)
-        messages += _portfolio_errors(fields, company_ids)
+        messages += _funding_errors(fields, schema) + _portfolio_errors(fields, company_ids)
         errors += [f"{label}: {message}" for message in messages]
     return errors

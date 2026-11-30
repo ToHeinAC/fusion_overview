@@ -226,6 +226,40 @@ body {
 .drawer .portfolio li { margin-bottom: 2px; }
 .checked { margin: 0; font-size: 13px; color: var(--color-muted-foreground); }
 
+/* Companies tab: funding ranking */
+.companies { padding: var(--space-md) var(--space-lg); }
+.table-panel {
+  overflow-x: auto;
+  background: var(--color-card); border: 1px solid var(--color-border); border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+}
+.companies-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.companies-table th, .companies-table td {
+  padding: var(--space-sm) var(--space-md); text-align: left; vertical-align: top;
+  border-bottom: 1px solid var(--color-border);
+}
+.companies-table thead th {
+  font: 600 12px/1.4 var(--font-heading); letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--color-muted-foreground); white-space: nowrap; vertical-align: middle;
+}
+.companies-table tbody tr:last-child > * { border-bottom: 0; }
+.companies-table tbody tr { cursor: pointer; transition: background-color 150ms ease; }
+.companies-table tbody tr:hover { background: var(--color-muted); }
+.companies-table tbody th { font-weight: 600; white-space: nowrap; }
+.companies-table abbr { text-decoration: none; }
+.sort {
+  display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 32px; padding: 0;
+  font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--color-primary);
+  background: none; border: 0; cursor: pointer;
+}
+.sort-icon { transition: transform 150ms ease; }
+[aria-sort="ascending"] .sort-icon { transform: rotate(180deg); }
+.num { font-family: var(--font-heading); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.approx, .undisclosed { color: var(--color-muted-foreground); }
+.next-goal { min-width: 16em; }
+.next-goal .year { margin-right: var(--space-sm); }
+.table-note { margin: var(--space-sm) 0 0; font-size: 13px; color: var(--color-muted-foreground); }
+
 .footer { margin: 0; padding: 0 var(--space-lg) var(--space-md); font-size: 13px; color: var(--color-muted-foreground); }
 
 @media (max-width: 1023.98px) {
@@ -241,7 +275,7 @@ body {
   <h1>Fusion Map</h1>
   <nav class="tabs" role="tablist" aria-label="Views">
     <button class="tab" role="tab" id="tab-map" aria-selected="true" aria-controls="view-map">Map</button>
-    <button class="tab" role="tab" aria-selected="false" disabled title="Coming in a later version">Companies</button>
+    <button class="tab" role="tab" id="tab-companies" aria-selected="false" aria-controls="view-companies" tabindex="-1">Companies</button>
     <button class="tab" role="tab" aria-selected="false" disabled title="Coming in a later version">Research</button>
   </nav>
   <div class="data-io">
@@ -258,7 +292,8 @@ body {
   <button class="btn" type="button" id="reset-btn">Reset to built-in data</button>
 </div>
 
-<main id="view-map" role="tabpanel" aria-labelledby="tab-map">
+<main>
+<div id="view-map" role="tabpanel" aria-labelledby="tab-map">
   <fieldset class="filters" id="filters">
     <legend class="sr-only">Show on map</legend>
     <label><input type="checkbox" name="approach" value="tokamak" checked> Tokamak</label>
@@ -297,6 +332,31 @@ body {
     <aside class="drawer" id="drawer" aria-labelledby="drawer-title" hidden></aside>
   </div>
   <noscript><p class="footer">The map needs JavaScript.</p></noscript>
+</div>
+
+<div class="companies" id="view-companies" role="tabpanel" aria-labelledby="tab-companies" hidden>
+  <div class="table-panel">
+    <table class="companies-table">
+      <caption class="sr-only">Private fusion companies, ranked by funding</caption>
+      <thead>
+        <tr>
+          <th scope="col">Company</th>
+          <th scope="col">Country</th>
+          <th scope="col">Approach</th>
+          <th scope="col" id="funding-th" aria-sort="descending">
+            <button class="sort" type="button" id="funding-sort">Funding
+              <svg class="sort-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </th>
+          <th scope="col">As of</th>
+          <th scope="col">Next milestone</th>
+        </tr>
+      </thead>
+      <tbody id="companies-body"></tbody>
+    </table>
+  </div>
+  <p class="table-note">Funding is the total raised as reported; "≈" converts it to US dollars at the exchange rate of its month, for ranking only. Select a company to see it on the map.</p>
+</div>
 </main>
 <p class="footer">Data updated <span id="updated"></span>. Map outlines: Natural Earth (public domain).</p>
 
@@ -323,6 +383,7 @@ body {
     "investor": ["invests_in"],
     "institute": ["topics"]
   },
+  "funding_unit": ["M", "B"],
   "map_kinds": ["device", "company", "investor"],
   "map_bounds": {"lon": [-180, 180], "lat": [-58, 84]}
 }
@@ -511,19 +572,28 @@ body {
         {"year": 2026, "goal": "Complete the ST80-HTS device at Culham"},
         {"year": 2032, "goal": "ST-E1 pilot plant delivers electricity (early 2030s)"}
       ],
+      "funding": {"amount": 275, "currency": "USD", "unit": "M", "as_of": "2024-11", "note": "private investors; $335M incl. $60M UK/US government funding", "usd_m": 275},
+      "sources": [
+        "https://www.ukaea.org/news/tokamak-energys-new-advanced-fusion-prototype-to-be-built-at-ukaeas-culham-campus/",
+        "https://tokamakenergy.com/2024/11/20/tokamak-energy-raises-125m-to-commercialise-transformative-fusion-and-magnet-technologies/"
+      ],
       "website": "https://tokamakenergy.com/",
-      "sources": ["https://www.ukaea.org/news/tokamak-energys-new-advanced-fusion-prototype-to-be-built-at-ukaeas-culham-campus/"],
-      "checked": "2026-11-28"
+      "checked": "2026-11-30"
     },
     {
       "id": "first-light-fusion", "name": "First Light Fusion", "kind": "company", "region": "europe",
       "country": "GB", "city": "Kidlington", "lat": 51.806, "lon": -1.298,
       "approach": "icf", "status": "operating", "flagship": "Machine 3",
       "description": "Projectile-driven inertial fusion; since 2025 licenses its target amplifier instead of building a power plant.",
+      "funding": {"amount": 140, "currency": "USD", "unit": "M", "as_of": "2026-08", "note": "tracker figure (FusionX via TechCrunch); the company states no total", "usd_m": 140},
+      "sources": [
+        "https://firstlightfusion.com/media/first-light-fusion-announces-strategic-update/",
+        "https://techcrunch.com/2025/09/01/every-fusion-startup-that-has-raised-over-100m/",
+        "https://www.neimagazine.com/news/flare-concept-attracts-major-investment/"
+      ],
       "website": "https://firstlightfusion.com/",
       "news_url": "https://firstlightfusion.com/media/",
-      "sources": ["https://firstlightfusion.com/media/first-light-fusion-announces-strategic-update/"],
-      "checked": "2026-11-28"
+      "checked": "2026-11-30"
     },
     {
       "id": "proxima-fusion", "name": "Proxima Fusion", "kind": "company", "region": "europe",
@@ -534,12 +604,14 @@ body {
         {"year": 2027, "goal": "Stellarator Model Coil complete"},
         {"year": 2031, "goal": "Alpha demonstration stellarator starts operation"}
       ],
-      "website": "https://www.proximafusion.com/",
+      "funding": {"amount": 650, "currency": "EUR", "unit": "M", "as_of": "2026-07", "note": "more than €650M incl. €95M public grants, after the €411M round", "usd_m": 740},
       "sources": [
         "https://www.proximafusion.com/press-news/proxima-fusion-raises-eu130m-series-a-to-build-worlds-first-stellarator-based-fusion-power-plant-in-the-2030s",
-        "https://www.mpg.de/26861952/proxima-fusion-raises-411-million-euros"
+        "https://www.mpg.de/26861952/proxima-fusion-raises-411-million-euros",
+        "https://proximafusion.com/press-news/proxima-fusion-raises-eu411-million-to-build-europes-commercial-fusion-champion"
       ],
-      "checked": "2026-11-28"
+      "website": "https://www.proximafusion.com/",
+      "checked": "2026-11-30"
     },
     {
       "id": "gauss-fusion", "name": "Gauss Fusion", "kind": "company", "region": "europe",
@@ -560,9 +632,13 @@ body {
       "approach": "icf", "status": "under-construction", "flagship": "ATLAS laser facility (with Colorado State University)",
       "description": "Short-pulse laser fusion with nanostructured fuel targets.",
       "milestones": [{"year": 2026, "goal": "ATLAS facility in Fort Collins substantially complete"}],
+      "funding": {"amount": 170, "currency": "EUR", "unit": "M", "as_of": "2025-04", "note": "private investment; €385M incl. €215M public projects", "usd_m": 187},
+      "sources": [
+        "https://www.neimagazine.com/news/transatlantic-alliance-advances-laser-fusion/",
+        "https://www.munich-startup.de/en/news/marvel-fusion-raises-113-million-euros"
+      ],
       "website": "https://www.marvelfusion.com/",
-      "sources": ["https://www.neimagazine.com/news/transatlantic-alliance-advances-laser-fusion/"],
-      "checked": "2026-11-28"
+      "checked": "2026-11-30"
     },
     {
       "id": "focused-energy", "name": "Focused Energy", "kind": "company", "region": "europe",
@@ -570,13 +646,15 @@ body {
       "approach": "icf", "status": "planned", "flagship": "Laser fusion plant at Biblis",
       "description": "Laser-driven inertial fusion; plans its first plant at the former Biblis nuclear site.",
       "milestones": [{"year": 2035, "goal": "Commercial laser fusion power plant at Biblis (mid-2030s)"}],
-      "website": "https://www.focused-energy.co/",
-      "news_url": "https://www.focused-energy.co/news",
+      "funding": {"amount": 300, "currency": "USD", "unit": "M", "as_of": "2026-06", "note": "private capital after the $240M Series A; plus $200M grants", "usd_m": 300},
       "sources": [
         "https://www.focused-energy.co/news-release/biblis-wird-zum-laserfusions-hub",
-        "https://world-nuclear-news.org/articles/laser-based-fusion-plant-planned-for-biblis-site"
+        "https://world-nuclear-news.org/articles/laser-based-fusion-plant-planned-for-biblis-site",
+        "https://techcrunch.com/2026/06/02/focused-energy-raises-whopping-240m-series-a-for-laser-powered-fusion-tech/"
       ],
-      "checked": "2026-11-28"
+      "website": "https://www.focused-energy.co/",
+      "news_url": "https://www.focused-energy.co/news",
+      "checked": "2026-11-30"
     },
     {
       "id": "novatron-fusion", "name": "Novatron Fusion", "kind": "company", "region": "europe",
@@ -584,9 +662,14 @@ body {
       "approach": "other", "status": "operating", "flagship": "N1",
       "description": "Magnetic mirror concept; the N1 machine runs at KTH's Alfvén Laboratory.",
       "milestones": [{"year": 2027, "goal": "Reach fusion conditions (company target)"}],
+      "funding": {"amount": 18, "currency": "EUR", "unit": "M", "as_of": "2025-03", "note": "sum of three rounds (€3M, €5M seed, €10M Series A1)", "usd_m": 19},
+      "sources": [
+        "https://www.arxiv.org/pdf/2503.03387",
+        "https://funding.tech.eu/companies/EBF82615-D32F-468E-8832-344CFB19BD02",
+        "https://innoenergy.com/news-resources/novatron-fusion-group-secures-e10m-funding-and-strategic-partnership-with-lead-investor-st1-to-accelerate-fusion-energy-in-the-nordics/"
+      ],
       "website": "https://www.novatronfusion.com/",
-      "sources": ["https://www.arxiv.org/pdf/2503.03387"],
-      "checked": "2026-11-28"
+      "checked": "2026-11-30"
     },
     {
       "id": "renaissance-fusion", "name": "Renaissance Fusion", "kind": "company", "region": "europe",
@@ -597,9 +680,14 @@ body {
         {"year": 2026, "goal": "Demonstrator with HTS magnets and liquid lithium walls"},
         {"year": 2032, "goal": "Complete stellarator (early 2030s)"}
       ],
+      "funding": {"amount": 47, "currency": "EUR", "unit": "M", "as_of": "2025-03", "note": "€15M seed (2023) + €32M Series A1 (2025)", "usd_m": 51},
+      "sources": [
+        "https://www.neimagazine.com/news/renaissance-fusion-raises-funds-to-build-nuclear-fusion-technology-in-europe-10561736/",
+        "https://funding.tech.eu/companies/7DA827DE-E159-4614-85D2-09D5835BE85F",
+        "https://techcrunch.com/2025/03/06/renaissance-fusion-raises-e32m-to-radically-simplify-complex-fusion-reactors"
+      ],
       "website": "https://renfusion.eu/",
-      "sources": ["https://www.neimagazine.com/news/renaissance-fusion-raises-funds-to-build-nuclear-fusion-technology-in-europe-10561736/"],
-      "checked": "2026-11-28"
+      "checked": "2026-11-30"
     },
     {
       "id": "commonwealth-fusion-systems", "name": "Commonwealth Fusion Systems", "kind": "company", "region": "americas",
@@ -610,8 +698,13 @@ body {
         {"year": 2027, "goal": "SPARC first plasma and net energy gain (Q > 1)"},
         {"year": 2032, "goal": "ARC power plant near Richmond, Virginia, in operation (early 2030s)"}
       ],
+      "funding": {"amount": 4, "currency": "USD", "unit": "B", "as_of": "2026-07", "note": "after a $1B round in July 2026", "usd_m": 4000},
+      "sources": [
+        "https://www.ans.org/news/article-7708/from-sparc-to-arc-cfs-prepares-for-a-firstofakind-fusion-plant/",
+        "https://techcrunch.com/2026/07/30/fusion-power-darling-commonwealth-fusion-systems-raises-another-1b/",
+        "https://techcrunch.com/2025/09/01/every-fusion-startup-that-has-raised-over-100m/"
+      ],
       "website": "https://cfs.energy/",
-      "sources": ["https://www.ans.org/news/article-7708/from-sparc-to-arc-cfs-prepares-for-a-firstofakind-fusion-plant/"],
       "checked": "2026-11-30"
     },
     {
@@ -622,12 +715,14 @@ body {
       "milestones": [
         {"year": 2028, "goal": "Orion plant in Malaga, Washington, delivers power to Microsoft"}
       ],
-      "website": "https://www.helionenergy.com/",
-      "news_url": "https://www.helionenergy.com/newsroom/",
+      "funding": {"amount": 1.5, "currency": "USD", "unit": "B", "as_of": "2026-06", "note": "total invested, after the $465M Series G", "usd_m": 1500},
       "sources": [
         "https://www.ans.org/news/article-7765/fusion-roundup-helion-sets-temperature-record-inertia-raises-450m/",
-        "https://world-nuclear-news.org/articles/helion-begins-work-on-fusion-power-plant"
+        "https://world-nuclear-news.org/articles/helion-begins-work-on-fusion-power-plant",
+        "https://helionenergy.com/newsroom/helion-raises-465-million-series-g-funding-round-to-meet-surging-global-demand-for-power"
       ],
+      "website": "https://www.helionenergy.com/",
+      "news_url": "https://www.helionenergy.com/newsroom/",
       "checked": "2026-11-30"
     },
     {
@@ -638,9 +733,14 @@ body {
       "milestones": [
         {"year": 2031, "goal": "Da Vinci power plant produces fusion power"}
       ],
+      "funding": {"amount": 1.3, "currency": "USD", "unit": "B", "as_of": "2025-12", "note": "more than $1.3B equity; merger with Trump Media announced", "usd_m": 1300},
+      "sources": [
+        "https://tae.com/tae-shortens-device-roadmap-prepares-for-commercial-era/",
+        "https://www.ans.org/news/article-7632/trump-media-to-merge-with-fusion-startup-tae-technologies-in-6b-deal",
+        "https://builtin.com/articles/tae-technologies-secures-150m-in-funding-20250602"
+      ],
       "website": "https://tae.com/",
       "news_url": "https://www.tae.com/news",
-      "sources": ["https://tae.com/tae-shortens-device-roadmap-prepares-for-commercial-era/"],
       "checked": "2026-11-30"
     },
     {
@@ -648,6 +748,11 @@ body {
       "country": "US", "city": "Everett, Washington", "lat": 47.982, "lon": -122.214,
       "approach": "other", "status": "operating", "flagship": "FuZE-Q",
       "description": "Sheared-flow-stabilized Z-pinch without magnets; Century tests the power plant engineering.",
+      "funding": {"amount": 330, "currency": "USD", "unit": "M", "as_of": "2024-10", "note": "more than $330M after the $130M Series D; excl. grants", "usd_m": 330},
+      "sources": [
+        "https://legacy.zapenergy.com/news/zap-attracts-130m-as-demo-system-begins-operations",
+        "https://techcrunch.com/2025/09/01/every-fusion-startup-that-has-raised-over-100m/"
+      ],
       "website": "https://www.zapenergy.com/",
       "news_url": "https://www.zapenergy.com/updates",
       "checked": "2026-11-30"
@@ -660,8 +765,13 @@ body {
       "milestones": [
         {"year": 2028, "goal": "Scientific breakeven equivalent on LM26"}
       ],
+      "funding": {"amount": 442, "currency": "USD", "unit": "M", "as_of": "2026-08", "note": "private funding before its July 2026 Nasdaq listing (SPAC)", "usd_m": 442},
+      "sources": [
+        "https://www.ans.org/news/article-8478/general-fusion-reports-electron-temperatures-exceeding-1-kev/",
+        "https://techcrunch.com/2025/09/01/every-fusion-startup-that-has-raised-over-100m/",
+        "https://generalfusion.com/post/general-fusion-business-combination-announcement/"
+      ],
       "website": "https://generalfusion.com/",
-      "sources": ["https://www.ans.org/news/article-8478/general-fusion-reports-electron-temperatures-exceeding-1-kev/"],
       "checked": "2026-11-30"
     },
     {
@@ -725,8 +835,12 @@ body {
       "country": "CN", "city": "Shanghai", "lat": 31.23, "lon": 121.474,
       "approach": "tokamak", "status": "operating", "flagship": "HH70",
       "description": "Runs HH70, the first fully high-temperature superconducting tokamak; plans the larger HH170.",
+      "funding": {"amount": 800, "currency": "CNY", "unit": "M", "as_of": "2023-04", "note": "nearly RMB 800M after the Pre-A; a 2026 Series A amount is undisclosed", "usd_m": 116},
+      "sources": [
+        "https://energysingularity.cn/en/devices.html",
+        "https://energysingularity.cn/en/news/news-047.html"
+      ],
       "website": "https://energysingularity.cn/en/",
-      "sources": ["https://energysingularity.cn/en/devices.html"],
       "checked": "2026-11-30"
     },
     {
@@ -837,12 +951,15 @@ body {
       "milestones": [
         {"year": 2030, "goal": "Demonstration System reaches net facility gain"}
       ],
-      "website": "https://pacificfusion.com/",
-      "news_url": "https://pacificfusion.com/resources/news",
+      "funding": {"amount": 1, "currency": "USD", "unit": "B", "as_of": "2026-06", "note": "Series A of more than $1B, paid in milestone tranches", "usd_m": 1000},
       "sources": [
         "https://wnn.world-nuclear.org/articles/pacific-fusion-breaks-ground-on-new-mexico-facility",
-        "https://www.energy.gov/nnsa/articles/nnsa-signs-memorandum-understanding-pacific-fusion-company-breaks-ground-high-yield"
+        "https://www.energy.gov/nnsa/articles/nnsa-signs-memorandum-understanding-pacific-fusion-company-breaks-ground-high-yield",
+        "https://dealroom.co/news/133946-pacific-fusions-prototype-test-unlocks-fresh-series-a-tranche/",
+        "https://techcrunch.com/2025/09/01/every-fusion-startup-that-has-raised-over-100m/"
       ],
+      "website": "https://pacificfusion.com/",
+      "news_url": "https://pacificfusion.com/resources/news",
       "checked": "2026-11-30"
     },
     {
@@ -854,11 +971,14 @@ body {
         {"year": 2029, "goal": "Infinity One prototype commissioning and startup"},
         {"year": 2034, "goal": "Infinity Two pilot power plant full startup"}
       ],
-      "website": "https://typeoneenergy.com/",
+      "funding": {"amount": 400, "currency": "USD", "unit": "M", "as_of": "2026-10", "note": "after the $200M Series B", "usd_m": 400},
       "sources": [
         "https://world-nuclear-news.org/articles/type-one-energy-initiates-licensing-of-fusion-power-plant",
-        "https://ans.org/news/2026-09-02/article-8360/tennessee-issues-commercial-fusion-license-to-type-one-energy-for-bull-run-site"
+        "https://ans.org/news/2026-09-02/article-8360/tennessee-issues-commercial-fusion-license-to-type-one-energy-for-bull-run-site",
+        "https://esgtoday.com/type-one-raises-200-million-to-build-first-ever-commercial-fusion-energy-plant",
+        "https://www.fusionenergybase.com/organizations/type-one-energy"
       ],
+      "website": "https://typeoneenergy.com/",
       "checked": "2026-11-30"
     },
     {
@@ -869,11 +989,12 @@ body {
       "milestones": [
         {"year": 2030, "goal": "Eos stellarator demonstration in operation"}
       ],
-      "website": "https://thea.energy/",
+      "funding": {"amount": 130, "currency": "USD", "unit": "M", "as_of": "2026-05", "note": "total private investment, after the $100M Series B", "usd_m": 130},
       "sources": [
         "https://techcrunch.com/2026/05/27/with-a-new-100m-raise-princetons-thea-energy-is-now-a-top-funded-fusion-startup/",
         "https://www.ans.org/news/article-8563/thea-energy-mit-collaborate-on-testing-stellarator-magnet-technology/"
       ],
+      "website": "https://thea.energy/",
       "checked": "2026-11-30"
     },
     {
@@ -884,11 +1005,14 @@ body {
       "milestones": [
         {"year": 2035, "goal": "First fusion power plant in Wisconsin (mid-2030s target)"}
       ],
-      "website": "https://realtafusion.com/",
+      "funding": {"amount": 54, "currency": "USD", "unit": "M", "as_of": "2026-02", "note": "more than $54M incl. non-dilutive financing", "usd_m": 54},
       "sources": [
         "https://www.ans.org/news/2026-07-16/article-8209/realta-fusion-inertia-enterprises-select-hq-locations/",
-        "https://www.ans.org/news/article-8363/realta-fusions-utility-partnership-boosts-fusion-energy-in-wisconsin/"
+        "https://www.ans.org/news/article-8363/realta-fusions-utility-partnership-boosts-fusion-energy-in-wisconsin/",
+        "https://www.fusionenergybase.com/articles/realta-fusion-growth-capital-facility",
+        "https://www.wisbusiness.com/?p=1506777"
       ],
+      "website": "https://realtafusion.com/",
       "checked": "2026-11-30"
     },
     {
@@ -899,12 +1023,14 @@ body {
       "milestones": [
         {"year": 2028, "goal": "Anvil excimer amplifier (200 kJ on target) in operation in Denver"}
       ],
-      "website": "https://xcimer.energy/",
-      "news_url": "https://xcimer.energy/news/",
+      "funding": {"amount": 200, "currency": "USD", "unit": "M", "as_of": "2026-10", "note": "about $200M from investors; excl. DOE/ARPA-E awards", "usd_m": 200},
       "sources": [
         "https://www.neimagazine.com/news/xcimer-activates-phoenix-fusion-laser/",
-        "https://www.ans.org/news/2026-06-10/article-8111/doe-approves-xcimer-laser-fusion-power-plant-design/"
+        "https://www.ans.org/news/2026-06-10/article-8111/doe-approves-xcimer-laser-fusion-power-plant-design/",
+        "https://www.powermag.com/denver-based-fusion-group-receives-30-5-million-award-from-doe/"
       ],
+      "website": "https://xcimer.energy/",
+      "news_url": "https://xcimer.energy/news/",
       "checked": "2026-11-30"
     },
     {
@@ -915,12 +1041,15 @@ body {
       "milestones": [
         {"year": 2030, "goal": "Break ground on a gigawatt-scale fusion power plant"}
       ],
-      "website": "https://inertia.com/",
-      "news_url": "https://inertia.com/press",
+      "funding": {"amount": 450, "currency": "USD", "unit": "M", "as_of": "2026-02", "note": "Series A, its first disclosed round", "usd_m": 450},
       "sources": [
         "https://www.ans.org/news/article-7765/fusion-roundup-helion-sets-temperature-record-inertia-raises-450m/",
-        "https://abc7news.com/post/inertia-worlds-1st-fusion-factory-lawrence-livermore-national-laboratory-aims-clean-energy-source-commercial-use/19482659/"
+        "https://abc7news.com/post/inertia-worlds-1st-fusion-factory-lawrence-livermore-national-laboratory-aims-clean-energy-source-commercial-use/19482659/",
+        "https://ans.org/news/article-7765/fusion-roundup-helion-sets-temperature-record-inertia-raises-450m",
+        "https://www.neimagazine.com/news/inertia-secures-series-a-fusion-funding/"
       ],
+      "website": "https://inertia.com/",
+      "news_url": "https://inertia.com/press",
       "checked": "2026-11-30"
     },
     {
@@ -928,12 +1057,15 @@ body {
       "country": "US", "city": "Seattle, Washington", "lat": 47.606, "lon": -122.332,
       "approach": "other", "status": "operating", "flagship": "Jyn",
       "description": "Desk-sized electrostatic fusion devices (Orbitron); runs the FusionWERX test site in Richland, Washington.",
-      "website": "https://www.avalanchefusion.com/",
-      "news_url": "https://www.avalanchefusion.com/news",
+      "funding": {"amount": 80, "currency": "USD", "unit": "M", "as_of": "2026-02", "note": "from investors, after a $29M round; excl. grants", "usd_m": 80},
       "sources": [
         "https://www.avalanchefusion.com/news-release/avalanche-energy-achieves-measured-apparent-ion-temperatures-above-1-kev-in-compact-fusion-experiment",
-        "https://techcrunch.com/2026/06/10/avalanches-desktop-fusion-reactor-delivers-blistering-hot-plasma/"
+        "https://techcrunch.com/2026/06/10/avalanches-desktop-fusion-reactor-delivers-blistering-hot-plasma/",
+        "https://techcrunch.com/?p=3088849",
+        "https://www.neimagazine.com/?p=103826"
       ],
+      "website": "https://www.avalanchefusion.com/",
+      "news_url": "https://www.avalanchefusion.com/news",
       "checked": "2026-11-30"
     },
     {
@@ -1026,11 +1158,13 @@ body {
         {"year": 2028, "goal": "Reach Q > 1 (company target, around 2028)"},
         {"year": 2032, "goal": "Demonstration machine able to output electricity (around 2032)"}
       ],
-      "website": "https://startorus.com/",
+      "funding": {"amount": 2.8, "currency": "CNY", "unit": "B", "as_of": "2026-08", "note": "more than RMB 2.8B after the A++ round", "usd_m": 409},
       "sources": [
         "https://en.jiemian.com/article/14398662.html",
-        "https://www.commercial-fusion.com/p/startorus-fusion-series-a-funding-round"
+        "https://www.commercial-fusion.com/p/startorus-fusion-series-a-funding-round",
+        "https://news.qq.com/rain/a/20260811A08XDI00"
       ],
+      "website": "https://startorus.com/",
       "checked": "2026-11-30"
     },
     {
@@ -1041,12 +1175,14 @@ body {
       "milestones": [
         {"year": 2028, "goal": "Next device Tahi operational (about two years from Feb 2026)"}
       ],
-      "website": "https://www.openstar.tech/",
+      "funding": {"amount": 10, "currency": "NZD", "unit": "M", "as_of": "2023-08", "note": "seed round; excl. a NZ$35M government loan (2026)", "usd_m": 6},
       "sources": [
         "https://www.energyconnects.com/news/renewables/2026/february/nuclear-fusion-startup-claims-major-advance-in-new-zealand-trial",
         "https://www.rnz.co.nz/news/national/585922/wellington-company-secures-funding-for-clean-fusion-power-facility",
-        "https://world-nuclear-news.org/articles/openstar-demonstrates-dipole-fusion-reactor-concept"
+        "https://world-nuclear-news.org/articles/openstar-demonstrates-dipole-fusion-reactor-concept",
+        "https://www.vcbacked.co/company/openstar-technologies"
       ],
+      "website": "https://www.openstar.tech/",
       "checked": "2026-11-30"
     },
     {
@@ -1057,12 +1193,14 @@ body {
       "milestones": [
         {"year": 2027, "goal": "Energization test of the Helix HARUKA Phase 1 helical HTS magnet"}
       ],
-      "website": "https://www.helicalfusion.com/",
-      "news_url": "https://www.helicalfusion.com/blog",
+      "funding": {"amount": 13.15, "currency": "JPY", "unit": "B", "as_of": "2026-10", "note": "cumulative incl. grants and loans; Series B so far ¥5.93B", "usd_m": 84},
       "sources": [
         "https://www.ans.org/news/2025-10-29/article-7500/helical-fusion-marks-milestone-in-progress-toward-fusion-power/",
-        "https://monoist.itmedia.co.jp/mn/spv/2603/16/news021.html"
+        "https://monoist.itmedia.co.jp/mn/spv/2603/16/news021.html",
+        "https://pulse2.com/helical-fusion-raises-20-6-million-in-series-b-second-close-with-fuji-electric-and-other-investors/"
       ],
+      "website": "https://www.helicalfusion.com/",
+      "news_url": "https://www.helicalfusion.com/blog",
       "checked": "2026-11-30"
     },
     {
@@ -1070,13 +1208,15 @@ body {
       "country": "IL", "city": "Hod Hasharon", "lat": 32.15, "lon": 34.892,
       "approach": "other", "status": "operating", "flagship": "C3",
       "description": "Startup developing compact pulsed-power magnetic-confinement fusion; C3 prototype made first plasma in 2026.",
-      "website": "https://www.nt-tao.com/",
-      "news_url": "https://www.nt-tao.com/items",
+      "funding": {"amount": 28, "currency": "USD", "unit": "M", "as_of": "2023-02", "note": "after the $22M Series A", "usd_m": 28},
       "sources": [
         "https://www.neimagazine.com/news/israels-c3-prototype-hits-first-plasma/",
         "https://interestingengineering.com/energy/nuclear-fusion-gets-50-mw-pulse-upgrade",
-        "https://www.utilitydive.com/press-release/20260921-nt-tao-and-orion-nuclear-energy-corporation-announce-strategic-collaboratio/"
+        "https://www.utilitydive.com/press-release/20260921-nt-tao-and-orion-nuclear-energy-corporation-announce-strategic-collaboratio/",
+        "https://en.globes.co.il/en/article-israeli-nuclear-fusion-energy-co-nt-tao-raises-22m-1001437130"
       ],
+      "website": "https://www.nt-tao.com/",
+      "news_url": "https://www.nt-tao.com/items",
       "checked": "2026-11-30"
     },
     {
@@ -1453,6 +1593,7 @@ body {
 
     const facts = htmlEl("dl", { className: "facts" },
       ...(e.flagship ? fact("Flagship", e.flagship) : []),
+      ...(e.kind === "company" ? fundingFact(e) : []),
       ...(e.approach ? fact("Approach", LABEL.approach[e.approach]) : []),
       ...(e.status ? fact("Status", icon(e.kind, e.status), LABEL.status[e.status]) : []),
       ...fact("Location", `${e.city}, ${countryName(e.country)}`),
@@ -1688,6 +1829,110 @@ body {
     list.append(htmlEl("li", {}, line, "Line to true position (close dots fanned out)"));
   }
 
+  // --- Funding as reported, plus "≈ $X M/B" for other currencies (usd_m ranks the table).
+  function money(amount, currency, unit, digits) {
+    try {
+      const format = new Intl.NumberFormat("en", { style: "currency", currency, minimumFractionDigits: 0, maximumFractionDigits: digits });
+      return `${format.format(amount)}${unit}`;
+    } catch {
+      return `${currency} ${amount}${unit}`; // no Intl support
+    }
+  }
+
+  function fundingText(f) {
+    const reported = money(f.amount, f.currency, f.unit, 2);
+    if (f.currency === "USD") return [reported, ""];
+    const usd = f.usd_m >= 1000 ? money(f.usd_m / 1000, "USD", "B", 1) : money(f.usd_m, "USD", "M", 0);
+    return [reported, `≈ ${usd}`];
+  }
+
+  function fundingCell(e) {
+    if (!e.funding) return [htmlEl("span", { className: "undisclosed", textContent: "not disclosed" })];
+    const [reported, approx] = fundingText(e.funding);
+    return [reported, approx ? htmlEl("span", { className: "approx", textContent: ` ${approx}` }) : null];
+  }
+
+  function fundingFact(e) {
+    const f = e.funding;
+    const details = f ? [f.note, `as of ${f.as_of}`].filter(Boolean).join(", ") : "";
+    return fact("Funding", htmlEl("span", {}, ...fundingCell(e), details ? ` (${details})` : null));
+  }
+
+  // --- Companies tab: every company, ranked by usd_m; undisclosed funding stays last.
+  const companiesBody = document.getElementById("companies-body");
+  const fundingTh = document.getElementById("funding-th");
+  let fundingDescending = true;
+
+  function byFunding(a, b) {
+    const [fa, fb] = [a.funding?.usd_m, b.funding?.usd_m];
+    const byName = a.name.localeCompare(b.name);
+    if (fa === undefined || fb === undefined) return (fa === undefined) - (fb === undefined) || byName;
+    return (fundingDescending ? fb - fa : fa - fb) || byName;
+  }
+
+  // The earliest milestone from this year on.
+  function nextMilestone(e) {
+    const year = new Date().getFullYear();
+    const next = (e.milestones || []).filter((m) => m.year >= year).sort((a, b) => a.year - b.year)[0];
+    if (!next) return ["—"];
+    return [htmlEl("span", { className: "year", textContent: next.year }), next.goal];
+  }
+
+  function companyRow(e) {
+    const name = htmlEl("button", { className: "linkish", type: "button", textContent: e.name });
+    const row = htmlEl("tr", {},
+      htmlEl("th", { scope: "row" }, name),
+      htmlEl("td", {}, htmlEl("abbr", { title: countryName(e.country), textContent: e.country })),
+      htmlEl("td", { textContent: LABEL.approach[e.approach] }),
+      htmlEl("td", { className: "num" }, ...fundingCell(e)),
+      htmlEl("td", { className: "num", textContent: e.funding?.as_of ?? "—" }),
+      htmlEl("td", { className: "next-goal" }, ...nextMilestone(e)));
+    row.dataset.id = e.id;
+    return row;
+  }
+
+  function renderTable() {
+    const companies = data.entries.filter((e) => e.kind === "company").sort(byFunding);
+    companiesBody.replaceChildren(...companies.map(companyRow));
+    fundingTh.setAttribute("aria-sort", fundingDescending ? "descending" : "ascending");
+  }
+
+  // A click anywhere on a row (Enter on its name button arrives as a click) opens the company on the map.
+  companiesBody.addEventListener("click", (ev) => {
+    const row = ev.target.closest("tr");
+    if (!row) return;
+    selectTab(document.getElementById("tab-map"));
+    openDrawer(row.dataset.id);
+  });
+  document.getElementById("funding-sort").addEventListener("click", () => {
+    fundingDescending = !fundingDescending;
+    renderTable();
+  });
+
+  // --- Tabs: click, or arrow keys / Home / End between the enabled tabs.
+  const tabs = [...document.querySelectorAll(".tab:not(:disabled)")];
+
+  function selectTab(tab) {
+    for (const t of tabs) {
+      const on = t === tab;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+    }
+    hideTip();
+  }
+
+  for (const tab of tabs) tab.addEventListener("click", () => selectTab(tab));
+  document.querySelector(".tabs").addEventListener("keydown", (ev) => {
+    const i = tabs.indexOf(ev.target);
+    const next = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: tabs.length - 1 }[ev.key];
+    if (i < 0 || next === undefined) return;
+    ev.preventDefault();
+    const tab = tabs[(next + tabs.length) % tabs.length];
+    selectTab(tab);
+    tab.focus();
+  });
+
   // --- Import check: the same rules and messages as validate() in src/app/fusion_data.py.
   // tests/test_fusion_data.py runs the code between this marker and "--- Export" in Node.
   const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -1735,6 +1980,25 @@ body {
     return errors;
   }
 
+  const isPositive = (v) => typeof v === "number" && v > 0;
+
+  // funding as the Companies table shows and ranks it: reported amount plus usd_m.
+  function fundingErrors(e) {
+    if (!has(e, "funding")) return [];
+    const f = e.funding;
+    if (!isObject(f)) return ["funding must be an object"];
+    const errors = ["amount", "currency", "unit", "as_of", "usd_m"].filter((k) => !has(f, k)).map((k) => `funding missing '${k}'`);
+    for (const k of ["amount", "usd_m"]) if (has(f, k) && !isPositive(f[k])) errors.push(`funding ${k} must be a positive number`);
+    if (has(f, "unit") && !schema.funding_unit.includes(f.unit)) errors.push(`funding unit '${f.unit}' unknown`);
+    const currency = has(f, "currency") ? f.currency : "EUR";
+    if (!(typeof currency === "string" && /^[A-Z]{3}$/.test(currency))) {
+      errors.push(`funding currency '${currency}' is not a currency code (e.g. EUR)`);
+    }
+    const asOf = has(f, "as_of") ? f.as_of : "2000-01";
+    if (!(typeof asOf === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(asOf))) errors.push(`funding as_of '${asOf}' is not a month (YYYY-MM)`);
+    return errors;
+  }
+
   function portfolioErrors(e, companyIds) {
     const ids = has(e, "invests_in") ? e.invests_in : [];
     if (!Array.isArray(ids)) return ["invests_in must be a list of company ids"];
@@ -1751,7 +2015,8 @@ body {
       const label = has(e, "id") ? `Entry '${e.id}'` : `Entry #${i + 1}`;
       if (seen.has(e.id)) errors.push(`${label}: duplicate id`);
       seen.add(e.id);
-      for (const m of [...entryErrors(e), ...typeErrors(e), ...portfolioErrors(e, companyIds)]) errors.push(`${label}: ${m}`);
+      const messages = [...entryErrors(e), ...typeErrors(e), ...fundingErrors(e), ...portfolioErrors(e, companyIds)];
+      for (const m of messages) errors.push(`${label}: ${m}`);
     });
     return errors;
   }
@@ -1772,6 +2037,7 @@ body {
     if (open) drawer.replaceChildren(...drawerContent(open));
     else [openId, drawer.hidden] = [null, true];
     render();
+    renderTable();
   }
 
   // Valid data that still fails to draw (e.g. a name that isn't text) puts the old data back.
@@ -1882,6 +2148,7 @@ body {
   });
 
   legend();
+  renderTable();
   loadSaved();
   setView(VB);
   new ResizeObserver(render).observe(svg);

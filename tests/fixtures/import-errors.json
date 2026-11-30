@@ -214,6 +214,28 @@
       "milestones": [
         null
       ]
+    },
+    {
+      "id": "funding-bad",
+      "name": "Test",
+      "kind": "company",
+      "region": "europe",
+      "country": "DE",
+      "city": "Garching",
+      "description": "A synthetic entry.",
+      "checked": "2026-11-30",
+      "approach": "tokamak",
+      "status": "operating",
+      "flagship": "X-1",
+      "lat": 48.26,
+      "lon": 11.67,
+      "website": "https://example.org",
+      "funding": {
+        "amount": 130,
+        "currency": "euro",
+        "unit": "M",
+        "usd_m": 0
+      }
     }
   ]
 }

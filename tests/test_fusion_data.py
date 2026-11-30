@@ -231,6 +231,64 @@ def test_shipped_investors(shipped: Any) -> None:
     assert all(e["invests_in"] and e.get("sources") for e in investors)
 
 
+FUNDING: dict[str, Any] = {
+    "amount": 130,
+    "currency": "EUR",
+    "unit": "M",
+    "as_of": "2025-06",
+    "note": "Series A",
+    "usd_m": 147,
+}
+
+
+def company_with(**funding_changes: Any) -> dict[str, Any]:
+    """The synthetic entry as a company with ``FUNDING``; a value of None removes the field."""
+    funding = {**FUNDING, **funding_changes}
+    funding = {k: v for k, v in funding.items() if v is not None}
+    return data_with(kind="company", flagship="X-1", funding=funding)
+
+
+def test_company_with_funding_is_valid(schema: Any) -> None:
+    assert validate(company_with(), schema) == []
+    assert validate(company_with(note=None, unit="B", amount=1.3), schema) == []
+
+
+@pytest.mark.parametrize("field", ["amount", "currency", "unit", "as_of", "usd_m"])
+def test_funding_needs_each_field(schema: Any, field: str) -> None:
+    assert validate(company_with(**{field: None}), schema) == [
+        f"Entry 'test-tokamak': funding missing '{field}'"
+    ]
+
+
+@pytest.mark.parametrize(
+    ("changes", "error"),
+    [
+        ({"usd_m": 0}, "funding usd_m must be a positive number"),
+        ({"usd_m": "147"}, "funding usd_m must be a positive number"),
+        ({"usd_m": True}, "funding usd_m must be a positive number"),
+        ({"amount": -5}, "funding amount must be a positive number"),
+        ({"unit": "K"}, "funding unit 'K' unknown"),
+        ({"currency": "euro"}, "funding currency 'euro' is not a currency code (e.g. EUR)"),
+        ({"as_of": "2025"}, "funding as_of '2025' is not a month (YYYY-MM)"),
+        ({"as_of": "2025-13"}, "funding as_of '2025-13' is not a month (YYYY-MM)"),
+    ],
+)
+def test_funding_rules(schema: Any, changes: dict[str, Any], error: str) -> None:
+    assert validate(company_with(**changes), schema) == [f"Entry 'test-tokamak': {error}"]
+
+
+def test_funding_must_be_an_object(schema: Any) -> None:
+    data = data_with(kind="company", flagship="X-1", funding="EUR 130M")
+    assert validate(data, schema) == ["Entry 'test-tokamak': funding must be an object"]
+
+
+def test_shipped_funding_has_sources(shipped: Any) -> None:
+    companies = [e for e in shipped["entries"] if e["kind"] == "company"]
+    funded = [e for e in companies if "funding" in e]
+    assert len(funded) >= len(companies) // 2
+    assert all(e.get("sources") for e in funded)
+
+
 IMPORT_ERRORS = Path(__file__).resolve().parent / "fixtures" / "import-errors.json"
 
 
@@ -254,6 +312,9 @@ def test_import_fixture_has_one_error_of_each_kind(schema: Any) -> None:
         "Entry 'name-number': name must be text",
         "Entry 'topics-text': research_topics must be a list",
         "Entry 'milestones-null': milestones must be a list of {year, goal} objects",
+        "Entry 'funding-bad': funding missing 'as_of'",
+        "Entry 'funding-bad': funding usd_m must be a positive number",
+        "Entry 'funding-bad': funding currency 'euro' is not a currency code (e.g. EUR)",
     ]
 
 
