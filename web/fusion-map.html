@@ -1689,6 +1689,7 @@ body {
   }
 
   // --- Import check: the same rules and messages as validate() in src/app/fusion_data.py.
+  // tests/test_fusion_data.py runs the code between this marker and "--- Export" in Node.
   const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
   const has = (obj, key) => Object.hasOwn(obj, key);
   const isHttps = (v) => typeof v === "string" && v.startsWith("https://") && v.length > 8;
@@ -1710,7 +1711,7 @@ body {
       if (has(e, f) && !schema[f].includes(e[f])) errors.push(`${f} '${e[f]}' unknown`);
     }
     const urls = ["website", "news_url"].filter((f) => has(e, f)).map((f) => [f, e[f]]);
-    for (const url of e.sources || []) urls.push(["sources", url]);
+    for (const url of Array.isArray(e.sources) ? e.sources : []) urls.push(["sources", url]);
     for (const [f, url] of urls) if (!isHttps(url)) errors.push(`${f} '${url}' is not an https URL`);
     if (has(e, "checked") && !isDate(e.checked)) errors.push(`checked '${e.checked}' is not a date (YYYY-MM-DD)`);
     if (onMap && has(e, "lat") && has(e, "lon")) {
@@ -1718,6 +1719,18 @@ body {
       if (!(inRange(e.lat, b.lat) && inRange(e.lon, b.lon))) {
         errors.push(`position lat ${repr(e.lat)}, lon ${repr(e.lon)} is outside the map area`);
       }
+    }
+    return errors;
+  }
+
+  // Types of the fields the page draws, so a file that passes can't break the map.
+  function typeErrors(e) {
+    const errors = has(e, "name") && typeof e.name !== "string" ? ["name must be text"] : [];
+    for (const f of ["sources", "research_topics", "milestones"]) {
+      if (has(e, f) && !Array.isArray(e[f])) errors.push(`${f} must be a list`);
+    }
+    if (Array.isArray(e.milestones) && !e.milestones.every(isObject)) {
+      errors.push("milestones must be a list of {year, goal} objects");
     }
     return errors;
   }
@@ -1738,7 +1751,7 @@ body {
       const label = has(e, "id") ? `Entry '${e.id}'` : `Entry #${i + 1}`;
       if (seen.has(e.id)) errors.push(`${label}: duplicate id`);
       seen.add(e.id);
-      for (const m of [...entryErrors(e), ...portfolioErrors(e, companyIds)]) errors.push(`${label}: ${m}`);
+      for (const m of [...entryErrors(e), ...typeErrors(e), ...portfolioErrors(e, companyIds)]) errors.push(`${label}: ${m}`);
     });
     return errors;
   }

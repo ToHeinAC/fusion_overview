@@ -12,6 +12,7 @@ from typing import Any, cast
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 _ENUM_FIELDS = ("kind", "approach", "status", "region")
 _URL_FIELDS = ("website", "news_url")
+_LIST_FIELDS = ("sources", "research_topics", "milestones")
 
 
 def _is_date(value: object) -> bool:
@@ -48,7 +49,9 @@ def _entry_errors(entry: Mapping[str, Any], schema: Mapping[str, Any]) -> list[s
             errors.append(f"{field} '{entry[field]}' unknown")
 
     urls = [(field, entry[field]) for field in _URL_FIELDS if field in entry]
-    urls += [("sources", url) for url in entry.get("sources", [])]
+    sources = entry.get("sources", [])
+    if isinstance(sources, list):
+        urls += [("sources", url) for url in cast("list[object]", sources)]
     errors += [f"{field} '{url}' is not an https URL" for field, url in urls if not _is_https(url)]
 
     if "checked" in entry and not _is_date(entry["checked"]):
@@ -59,6 +62,20 @@ def _entry_errors(entry: Mapping[str, Any], schema: Mapping[str, Any]) -> list[s
         bounds = schema["map_bounds"]
         if not (_in_range(lat, bounds["lat"]) and _in_range(lon, bounds["lon"])):
             errors.append(f"position lat {lat!r}, lon {lon!r} is outside the map area")
+    return errors
+
+
+def _type_errors(entry: Mapping[str, Any]) -> list[str]:
+    """Types of the fields the page draws, so a file that passes can't break the map."""
+    errors = ["name must be text"] if not isinstance(entry.get("name", ""), str) else []
+    errors += [
+        f"{f} must be a list" for f in _LIST_FIELDS if not isinstance(entry.get(f, []), list)
+    ]
+    milestones = entry.get("milestones")
+    if isinstance(milestones, list):
+        items = cast("list[object]", milestones)
+        if not all(isinstance(m, dict) for m in items):
+            errors.append("milestones must be a list of {year, goal} objects")
     return errors
 
 
@@ -94,6 +111,7 @@ def validate(data: Any, schema: Mapping[str, Any]) -> list[str]:
         if fields.get("id") in seen:
             errors.append(f"{label}: duplicate id")
         seen.add(fields.get("id"))
-        messages = _entry_errors(fields, schema) + _portfolio_errors(fields, company_ids)
+        messages = _entry_errors(fields, schema) + _type_errors(fields)
+        messages += _portfolio_errors(fields, company_ids)
         errors += [f"{label}: {message}" for message in messages]
     return errors

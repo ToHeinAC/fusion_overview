@@ -3,6 +3,8 @@
 import copy
 import json
 import re
+import shutil
+import subprocess
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -130,6 +132,14 @@ def test_synthetic_entry_is_valid(schema: Any) -> None:
             {"lat": "48"},
             "Entry 'test-tokamak': position lat '48', lon 11.67 is outside the map area",
         ),
+        ({"name": 5}, "Entry 'test-tokamak': name must be text"),
+        ({"sources": "https://example.org"}, "Entry 'test-tokamak': sources must be a list"),
+        ({"research_topics": "magnets"}, "Entry 'test-tokamak': research_topics must be a list"),
+        ({"milestones": {"2030": "DEMO"}}, "Entry 'test-tokamak': milestones must be a list"),
+        (
+            {"milestones": [None]},
+            "Entry 'test-tokamak': milestones must be a list of {year, goal} objects",
+        ),
     ],
 )
 def test_validate_reports_rule_by_entry_id(
@@ -241,4 +251,39 @@ def test_import_fixture_has_one_error_of_each_kind(schema: Any) -> None:
         "Entry 'off-map': position lat -70, lon 11.67 is outside the map area",
         "Entry 'vc-unknown': invests_in 'nope' is not a company id",
         "Entry 'vc-not-list': invests_in must be a list of company ids",
+        "Entry 'name-number': name must be text",
+        "Entry 'topics-text': research_topics must be a list",
+        "Entry 'milestones-null': milestones must be a list of {year, goal} objects",
     ]
+
+
+NODE = shutil.which("node")
+PAGE_CHECK = re.compile(r"// --- Import check[^\n]*\n(.*?)// --- Export, import, reset", re.DOTALL)
+
+
+def page_check(datasets: list[Any]) -> list[list[str]]:
+    """Runs the page's import check (the JavaScript between its two markers) on each data set."""
+    match = PAGE_CHECK.search(HTML.read_text(encoding="utf-8"))
+    assert match, f"no import check in {HTML.name}"
+    assert NODE
+    script = (
+        f"const schema = {json.dumps(read_block('fusion-schema'))};\n{match.group(1)}\n"
+        "const sets = JSON.parse(require('fs').readFileSync(0, 'utf8'));\n"
+        "process.stdout.write(JSON.stringify(sets.map(validate)));\n"
+    )
+    result = subprocess.run(
+        [NODE, "-e", script],
+        input=json.dumps(datasets),
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=30,
+    )
+    return json.loads(result.stdout)
+
+
+@pytest.mark.skipif(NODE is None, reason="needs Node to run the page's JavaScript")
+def test_page_check_agrees_with_validate(schema: Any, shipped: Any) -> None:
+    """The page's import check is a copy of validate; both must give the same messages."""
+    datasets = [shipped, json.loads(IMPORT_ERRORS.read_text(encoding="utf-8"))]
+    assert page_check(datasets) == [validate(d, schema) for d in datasets]

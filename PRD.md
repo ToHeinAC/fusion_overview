@@ -44,7 +44,9 @@ at once.
 - **Accessibility** ([.claude/rules/ui.md](.claude/rules/ui.md)): status never by color alone,
   text contrast ≥ 4.5:1, everything works by keyboard, errors appear next to their control.
 - **Tests:** Python only (the repo gate). Pure validation in `src/app/fusion_data.py`; the tests in
-  `tests/test_fusion_data.py` read the two JSON blocks out of the HTML.
+  `tests/test_fusion_data.py` read the two JSON blocks out of the HTML. One test runs the page's
+  import check in Node and compares it with `validate` (skipped where Node is missing; user's
+  choice, 2026-11-30).
 
 ### Data model (shared by all milestones)
 Top level: `{"updated": "YYYY-MM-DD", "entries": [...]}`. Every entry has `id` (slug, unique),

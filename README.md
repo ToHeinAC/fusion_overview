@@ -71,15 +71,16 @@ research institutes by engineering topic (M7).
   `id="fusion-schema"` holds the allowed values, the required fields per kind and the valid
   coordinate range.
   The page and the Python validation both read the schema block, so the rules exist once; the
-  page's import check is a JavaScript copy of `validate` with the same rules and messages (checked
-  on the fixture below; a few odd values such as `null` are worded differently). The data model is
+  page's import check is a JavaScript copy of `validate` with the same rules and messages; a test
+  runs it in Node and compares the two (a few odd values such as `null` are worded differently). The data model is
   in [PRD.md §3](PRD.md#3-constraints).
 - **Map.** Natural Earth 1:50m world outlines (via `world-atlas`) as inline SVG in the Equal Earth
   projection, 84°N to 58°S, split at the 180° meridian. Zoom (1×–100×) and pan only change the SVG
   `viewBox`; dots are redrawn at constant screen size and the fan-out is recomputed each time. The
   outlines make the page about 1 MB.
 - **Validation.** [`src/app/fusion_data.py`](src/app/fusion_data.py) checks the data against the
-  schema (required fields, allowed values, unique ids, https URLs, dates, valid coordinates). [`tests/test_fusion_data.py`](tests/test_fusion_data.py) runs it on the shipped data and on
+  schema (required fields, allowed values, unique ids, https URLs, dates, valid coordinates, and the
+  types of the fields the page draws). [`tests/test_fusion_data.py`](tests/test_fusion_data.py) runs it on the shipped data and on
   one synthetic fixture per rule; [`tests/fixtures/import-errors.json`](tests/fixtures/import-errors.json)
   holds one error of each kind for checking the page's import by hand. UI behavior is checked in a browser, not by automated tests.
 - **Design.** "Lab" palette (graphite, teal, magenta), fonts (Fira Sans, Fira Code) and spacing from
