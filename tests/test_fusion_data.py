@@ -156,9 +156,22 @@ def test_non_europe_entry_needs_position(schema: Any, region: str, kind: str) ->
     assert validate(data, schema) == ["Entry 'test-tokamak': missing field 'lat'"]
 
 
-def test_position_anywhere_on_earth_is_valid(schema: Any) -> None:
+def test_position_anywhere_on_the_map_is_valid(schema: Any) -> None:
     data = data_with(region="asia-middle-east", lat=-33.87, lon=151.21)  # Sydney
     assert validate(data, schema) == []
+
+
+@pytest.mark.parametrize("lat", [-70.0, 85.0])
+def test_position_off_the_visible_map_is_rejected(schema: Any, lat: float) -> None:
+    """The map shows 84°N to 58°S; a valid entry must be visible as a dot."""
+    assert validate(data_with(lat=lat), schema) == [
+        f"Entry 'test-tokamak': position lat {lat}, lon 11.67 is outside the map area"
+    ]
+
+
+def test_investor_needs_position(schema: Any) -> None:
+    data = data_with(kind="investor", invests_in=["test-tokamak"], lat=None)
+    assert validate(data, schema) == ["Entry 'test-tokamak': missing field 'lat'"]
 
 
 def test_malformed_top_level(schema: Any) -> None:

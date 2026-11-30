@@ -55,7 +55,7 @@ Top level: `{"updated": "YYYY-MM-DD", "entries": [...]}`. Every entry has `id` (
 | `kind` | Extra required | Extra optional | Shown |
 |---|---|---|---|
 | `device` (public machine) | `approach`, `status`, `lat`/`lon` | `operator`, `research_topics` (free text list), `milestones` | map |
-| `company` (VC-funded) | `approach`, `status` (of flagship), `flagship`, `lat`/`lon` (HQ) | `funding`, `milestones` | map, Companies tab |
+| `company` (VC-funded) | `approach`, `status` (of flagship), `flagship`, `lat`/`lon` (flagship site if known, else HQ) | `funding`, `milestones` | map, Companies tab |
 | `investor` (VC firm) | `invests_in` (company ids), `lat`/`lon` | — | map, only with "VC firms" on |
 | `institute` (no own machine) | `topics` (from schema list) | `collaborations` | Research tab only |
 
@@ -105,7 +105,8 @@ screenshot (the `run` skill) and reported.
     returns no errors for the shipped data.
   - [test] `validate` reports, by entry id: a missing required field, an unknown
     `kind`/`approach`/`status`/`region`, a duplicate `id`, a non-https URL, a malformed date, and a
-    Europe entry outside 25°W–45°E / 34°N–71°N. One synthetic fixture per rule.
+    Europe entry outside 25°W–45°E / 34°N–71°N (superseded by M3: every map entry needs a
+    position on the visible world map). One synthetic fixture per rule.
   - [test] Every shipped entry has `website` and `checked`.
   - [eye] Each European device/company appears as one dot at its coordinates; status is shown by
     shape: operating = filled circle, under construction = ring, planned = dashed ring, shut down =
@@ -122,7 +123,8 @@ screenshot (the `run` skill) and reported.
   - An entry without optional fields shows no empty label in the drawer ("not disclosed" only for
     funding, from M6).
   - Opening another dot while the drawer is open replaces its content.
-  - Below 1024 px the side columns stack below the map; nothing overlaps.
+  - Below 1024 px the side columns stack below the map; nothing overlaps. (Superseded by M3: no
+    side columns; the map takes the full width.)
   - Web fonts unreachable: system fonts, same layout.
 - **Dependencies:** design system (exists).
 
@@ -142,8 +144,9 @@ screenshot (the `run` skill) and reported.
     lines disappear once they no longer overlap.
   - [eye] Clicking a dot after zooming opens the right drawer; the drawer doesn't reset the view.
 - **Edge cases:**
-  - Panning stops at the map area (25°W–45°E, 34°N–71°N); no empty space beyond it.
-  - Zoom at 1× or 12× ignores further zoom-out/in instead of jumping.
+  - Panning stops at the map area (25°W–45°E, 34°N–71°N); no empty space beyond it. (Since M3:
+    the world map area, 84°N–58°S.)
+  - Zoom at 1× or 12× ignores further zoom-out/in instead of jumping. (Since M3: 1× or 100×.)
   - A drag that ends on a dot pans and doesn't open the drawer; a click without movement opens it.
   - `prefers-reduced-motion`: zoom changes instantly, no animated transition.
   - Filters and (from M5) imports keep the current view.
@@ -159,7 +162,8 @@ screenshot (the `run` skill) and reported.
   investors in M4, funding figures in M6.
 - **Acceptance criteria:**
   - [test] Every `device`, `company` and `investor` needs `lat`/`lon` in any region; a missing
-    one, or a position outside −180…180 / −90…90, is a validation error.
+    one, or a position off the visible map (outside −180…180 / 58°S–84°N), is a validation
+    error.
   - [test] The shipped data has 25–40 non-European devices/companies, at least 10 in each
     non-European region, each with coordinates.
   - [eye] The page opens on the whole world; every device/company is one dot with the M1 shapes,
