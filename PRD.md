@@ -244,7 +244,9 @@ screenshot (the `run` skill) and reported.
 - **Dependencies:** M1 (M3 for non-European rows).
 
 ### M7 — Research tab with institutes and collaborations
-- **Status:** planned
+- **Status:** done (verified by: `tests/test_fusion_data.py`, incl. the page check against
+  `validate` in Node; marked done by the user 2026-11-30, no [eye] check recorded; institute seed
+  data researched 2026-11-30)
 - **Deliverable:** Research tab with one section per schema topic and institute cards in it; seed
   data of about 10 institutes without their own machine (e.g. FZ Jülich, KIT, ENEA, UKAEA
   facilities) with verified collaborations.
