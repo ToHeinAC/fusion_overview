@@ -219,3 +219,26 @@ def test_shipped_investors(shipped: Any) -> None:
     investors = [e for e in shipped["entries"] if e["kind"] == "investor"]
     assert len(investors) >= 5
     assert all(e["invests_in"] and e.get("sources") for e in investors)
+
+
+IMPORT_ERRORS = Path(__file__).resolve().parent / "fixtures" / "import-errors.json"
+
+
+def test_import_fixture_has_one_error_of_each_kind(schema: Any) -> None:
+    """The file the page's Import is checked with by eye; its check must reject the same."""
+    data = json.loads(IMPORT_ERRORS.read_text(encoding="utf-8"))
+    assert validate(data, schema) == [
+        "updated '30.11.2026' is not a date (YYYY-MM-DD)",
+        "Entry #1: not an object",
+        "Entry 'wendelstein-7x': status 'running' unknown",
+        "Entry 'wendelstein-7x': duplicate id",
+        "Entry 'no-website': missing field 'website'",
+        "Entry 'bad-kind': kind 'reactor' unknown",
+        "Entry 'bad-approach': approach 'pinch' unknown",
+        "Entry 'bad-region': region 'mars' unknown",
+        "Entry 'plain-http': website 'http://example.org' is not an https URL",
+        "Entry 'bad-date': checked '2026-13-01' is not a date (YYYY-MM-DD)",
+        "Entry 'off-map': position lat -70, lon 11.67 is outside the map area",
+        "Entry 'vc-unknown': invests_in 'nope' is not a company id",
+        "Entry 'vc-not-list': invests_in must be a list of company ids",
+    ]

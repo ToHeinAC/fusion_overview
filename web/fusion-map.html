@@ -22,6 +22,7 @@
   --color-muted-foreground: #4B5563;
   --color-border: #D5DEDE;
   --color-ring: #0F766E;
+  --color-destructive: #DC2626;
   --font-heading: "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-body: "Fira Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --space-xs: 4px;
@@ -65,7 +66,8 @@ body {
 }
 .tab[aria-selected="true"] { font-weight: 600; border-bottom-color: var(--color-accent); }
 .tab:disabled { color: var(--color-muted-foreground); cursor: not-allowed; }
-.actions { display: flex; gap: var(--space-sm); margin-left: auto; }
+.data-io { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-xs); margin-left: auto; }
+.actions { display: flex; gap: var(--space-sm); }
 .btn {
   min-height: 36px; padding: 6px 14px; border-radius: 8px;
   font: 600 14px/1 var(--font-body); color: var(--color-primary);
@@ -74,6 +76,21 @@ body {
 }
 .btn:hover:not(:disabled) { background: var(--color-muted); }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* Data import: errors under the buttons, banner while imported data is shown */
+.import-errors {
+  max-width: 560px; padding: var(--space-sm) var(--space-md); font-size: 13px;
+  background: var(--color-card); border: 1px solid var(--color-destructive); border-left-width: 4px; border-radius: 8px;
+}
+.import-errors p { margin: 0 0 var(--space-xs); font-weight: 600; color: var(--color-destructive); }
+.import-errors ul { margin: 0; padding-left: 18px; }
+.banner {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-md);
+  padding: var(--space-xs) var(--space-lg);
+  background: var(--color-muted); border-bottom: 1px solid var(--color-border); font-size: 14px;
+}
+.banner[hidden], .import-errors[hidden] { display: none; }
+.banner p { margin: 0; }
 
 /* Filters */
 .filters {
@@ -227,11 +244,19 @@ body {
     <button class="tab" role="tab" aria-selected="false" disabled title="Coming in a later version">Companies</button>
     <button class="tab" role="tab" aria-selected="false" disabled title="Coming in a later version">Research</button>
   </nav>
-  <div class="actions">
-    <button class="btn" type="button" disabled title="Coming in a later version">Import</button>
-    <button class="btn" type="button" disabled title="Coming in a later version">Export</button>
+  <div class="data-io">
+    <div class="actions">
+      <button class="btn" type="button" id="import-btn" aria-describedby="import-errors">Import JSON</button>
+      <input type="file" id="import-file" accept=".json,application/json" hidden>
+      <button class="btn" type="button" id="export-btn">Export JSON</button>
+    </div>
+    <div class="import-errors" id="import-errors" role="alert" hidden></div>
   </div>
 </header>
+<div class="banner" id="banner" role="status" hidden>
+  <p id="banner-text"></p>
+  <button class="btn" type="button" id="reset-btn">Reset to built-in data</button>
+</div>
 
 <main id="view-map" role="tabpanel" aria-labelledby="tab-map">
   <fieldset class="filters" id="filters">
@@ -1209,7 +1234,8 @@ body {
 (() => {
   "use strict";
   const schema = JSON.parse(document.getElementById("fusion-schema").textContent);
-  const data = JSON.parse(document.getElementById("fusion-data").textContent);
+  const builtIn = JSON.parse(document.getElementById("fusion-data").textContent);
+  let data = builtIn; // built-in or imported, see show()
 
   // Equal Earth projection, the same formula that drew the outlines (radius in degree units).
   const EE = { A1: 1.340264, A2: -0.081106, A3: 0.000893, A4: 0.003796, M: Math.sqrt(3) / 2, R: 180 / Math.PI };
@@ -1247,7 +1273,7 @@ body {
   const panel = document.getElementById("map-panel");
   const tooltip = document.getElementById("tooltip");
   const drawer = document.getElementById("drawer");
-  const byId = new Map(data.entries.map((e) => [e.id, e]));
+  let byId = new Map(data.entries.map((e) => [e.id, e]));
   let openId = null;
   let view = { ...VB }; // visible part of the map, in SVG units; same aspect as VB
   let drag = null;
@@ -1662,7 +1688,188 @@ body {
     list.append(htmlEl("li", {}, line, "Line to true position (close dots fanned out)"));
   }
 
+  // --- Import check: the same rules and messages as validate() in src/app/fusion_data.py.
+  const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+  const has = (obj, key) => Object.hasOwn(obj, key);
+  const isHttps = (v) => typeof v === "string" && v.startsWith("https://") && v.length > 8;
+  const inRange = (v, [lo, hi]) => typeof v === "number" && v >= lo && v <= hi;
+  const repr = (v) => (typeof v === "string" ? `'${v}'` : String(v));
+
+  function isDate(v) {
+    if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+    const d = new Date(`${v}T00:00:00Z`);
+    return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(v); // rejects 2026-02-30
+  }
+
+  function entryErrors(e) {
+    const onMap = schema.map_kinds.includes(e.kind);
+    const required = [...schema.required.all, ...(has(schema.required, e.kind) ? schema.required[e.kind] : [])];
+    if (onMap) required.push("lat", "lon");
+    const errors = required.filter((f) => !has(e, f)).map((f) => `missing field '${f}'`);
+    for (const f of ["kind", "approach", "status", "region"]) {
+      if (has(e, f) && !schema[f].includes(e[f])) errors.push(`${f} '${e[f]}' unknown`);
+    }
+    const urls = ["website", "news_url"].filter((f) => has(e, f)).map((f) => [f, e[f]]);
+    for (const url of e.sources || []) urls.push(["sources", url]);
+    for (const [f, url] of urls) if (!isHttps(url)) errors.push(`${f} '${url}' is not an https URL`);
+    if (has(e, "checked") && !isDate(e.checked)) errors.push(`checked '${e.checked}' is not a date (YYYY-MM-DD)`);
+    if (onMap && has(e, "lat") && has(e, "lon")) {
+      const b = schema.map_bounds;
+      if (!(inRange(e.lat, b.lat) && inRange(e.lon, b.lon))) {
+        errors.push(`position lat ${repr(e.lat)}, lon ${repr(e.lon)} is outside the map area`);
+      }
+    }
+    return errors;
+  }
+
+  function portfolioErrors(e, companyIds) {
+    const ids = has(e, "invests_in") ? e.invests_in : [];
+    if (!Array.isArray(ids)) return ["invests_in must be a list of company ids"];
+    return ids.filter((id) => !companyIds.has(id)).map((id) => `invests_in '${id}' is not a company id`);
+  }
+
+  function validate(d) {
+    if (!isObject(d) || !Array.isArray(d.entries)) return ["Data must be an object with 'updated' and 'entries'"];
+    const errors = isDate(d.updated) ? [] : [`updated '${d.updated}' is not a date (YYYY-MM-DD)`];
+    const companyIds = new Set(d.entries.filter((e) => isObject(e) && e.kind === "company").map((e) => e.id));
+    const seen = new Set();
+    d.entries.forEach((e, i) => {
+      if (!isObject(e)) return errors.push(`Entry #${i + 1}: not an object`);
+      const label = has(e, "id") ? `Entry '${e.id}'` : `Entry #${i + 1}`;
+      if (seen.has(e.id)) errors.push(`${label}: duplicate id`);
+      seen.add(e.id);
+      for (const m of [...entryErrors(e), ...portfolioErrors(e, companyIds)]) errors.push(`${label}: ${m}`);
+    });
+    return errors;
+  }
+
+  // --- Export, import, reset. Imported data is saved in localStorage and checked again on load.
+  const STORE_KEY = "fusion-map:data";
+  const MAX_SHOWN_ERRORS = 5;
+  const importFile = document.getElementById("import-file");
+  const importErrors = document.getElementById("import-errors");
+  const banner = document.getElementById("banner");
+
+  // Swaps the shown data, keeping view and filters; the open drawer is redrawn or closed.
+  function swapData(next) {
+    data = next;
+    byId = new Map(data.entries.map((e) => [e.id, e]));
+    document.getElementById("updated").textContent = data.updated;
+    const open = byId.get(openId);
+    if (open) drawer.replaceChildren(...drawerContent(open));
+    else [openId, drawer.hidden] = [null, true];
+    render();
+  }
+
+  // Valid data that still fails to draw (e.g. a name that isn't text) puts the old data back.
+  function show(next) {
+    const previous = data;
+    try {
+      swapData(next);
+    } catch (err) {
+      swapData(previous);
+      throw err;
+    }
+  }
+
+  function showBanner(text) {
+    document.getElementById("banner-text").textContent = text;
+    banner.hidden = !text;
+  }
+
+  function showErrors(errors) {
+    importErrors.hidden = !errors.length;
+    if (!errors.length) return importErrors.replaceChildren();
+    const count = `${errors.length} ${errors.length === 1 ? "error" : "errors"}`;
+    const more = errors.length - MAX_SHOWN_ERRORS;
+    importErrors.replaceChildren(
+      htmlEl("p", { textContent: `Import rejected, current data kept (${count}):` }),
+      htmlEl("ul", {}, ...errors.slice(0, MAX_SHOWN_ERRORS).map((m) => htmlEl("li", { textContent: m })),
+        more > 0 ? htmlEl("li", { textContent: `… and ${more} more` }) : null));
+  }
+
+  // localStorage may be missing or throw (privacy settings, file:// in some browsers, quota).
+  function store(action) {
+    try {
+      return action(window.localStorage);
+    } catch {
+      return undefined;
+    }
+  }
+
+  // Returns the problems with `text` as a data file, or shows it and returns [].
+  function tryShow(text) {
+    let next;
+    try {
+      next = JSON.parse(text);
+    } catch (err) {
+      return [`File is not valid JSON: ${err.message}`];
+    }
+    try {
+      const errors = validate(next);
+      if (errors.length) return errors;
+      show(next);
+    } catch (err) {
+      return [`File could not be read as map data: ${err.message}`];
+    }
+    return [];
+  }
+
+  async function onImport() {
+    const file = importFile.files[0];
+    importFile.value = ""; // the same file can be chosen again
+    if (!file) return;
+    let text;
+    try {
+      text = await file.text();
+    } catch (err) {
+      return showErrors([`File could not be read: ${err.message}`]);
+    }
+    const errors = tryShow(text);
+    showErrors(errors);
+    if (errors.length) return;
+    const saved = store((s) => (s.setItem(STORE_KEY, text), true));
+    // A full storage keeps the previous import; drop it, so a reload shows the built-in data as the note says.
+    if (!saved) store((s) => s.removeItem(STORE_KEY));
+    showBanner(`Showing imported data (updated ${data.updated})` +
+      (saved ? "" : ". This browser won't save it, so a reload shows the built-in data again."));
+  }
+
+  function loadSaved() {
+    const text = store((s) => s.getItem(STORE_KEY));
+    if (typeof text !== "string") return;
+    if (tryShow(text).length) {
+      showBanner("Your saved import no longer passes the data check, so the built-in data is shown.");
+    } else {
+      showBanner(`Showing imported data (updated ${data.updated})`);
+    }
+  }
+
+  function exportData() {
+    const d = new Date();
+    const day = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+    const blob = new Blob([`${JSON.stringify(data, null, 2)}\n`], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = htmlEl("a", { href: url, download: `fusion-data-${day}.json` });
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
+
+  document.getElementById("import-btn").addEventListener("click", () => importFile.click());
+  importFile.addEventListener("change", onImport);
+  document.getElementById("export-btn").addEventListener("click", exportData);
+  document.getElementById("reset-btn").addEventListener("click", () => {
+    store((s) => s.removeItem(STORE_KEY));
+    show(builtIn);
+    showBanner("");
+    showErrors([]);
+    document.getElementById("import-btn").focus(); // the Reset button just disappeared
+  });
+
   legend();
+  loadSaved();
   setView(VB);
   new ResizeObserver(render).observe(svg);
 })();
