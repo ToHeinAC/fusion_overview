@@ -150,8 +150,8 @@ screenshot (the `run` skill) and reported.
 - **Dependencies:** M1.
 
 ### M3 — World map with all players
-- **Status:** in progress (verified by: `tests/test_fusion_data.py`; [eye] checked in headless
-  Chromium 2026-11-30 at 1440 and 900 px; awaiting the user's seed-data review before done)
+- **Status:** done (verified by: `tests/test_fusion_data.py`; [eye] checked in headless Chromium
+  2026-11-30 at 1440 and 900 px; seed data reviewed by the user 2026-11-30)
 - **Deliverable:** the Europe map and side columns are replaced by one world map (user's choice,
   2026-11-30) in the "Lab" palette; seed data of 25–40 public machines and companies outside
   Europe (at least 10 each in the Americas and in Asia & Middle East), each with coordinates and
