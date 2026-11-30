@@ -5,12 +5,13 @@
 > Keep the headings. Each milestone's **Status** line is the only place for progress.
 
 ## 1. Problem & goal
-There is no single view of where nuclear fusion stands in Europe: machines, private companies,
-their funding and goals, and the institutes working on the hard engineering problems are spread
-over dozens of websites. "Solved" is one HTML file, `web/fusion-map.html`, that shows Europe as
-a map with every relevant machine and company as a dot, lists non-European players in side
-columns, and ranks companies by funding. Its data is an editable JSON layer: Claude Code edits it
-on request, or the user exports it, edits it by hand and imports it, and the change shows at once.
+There is no single view of where nuclear fusion stands, in Europe and worldwide: machines,
+private companies, their funding and goals, and the institutes working on the hard engineering
+problems are spread over dozens of websites. "Solved" is one HTML file, `web/fusion-map.html`,
+that shows the world as a zoomable map with every relevant machine and company as a dot (Europe in
+the most detail), and ranks companies by funding. Its data is an editable JSON layer: Claude Code
+edits it on request, or the user exports it, edits it by hand and imports it, and the change shows
+at once.
 
 ## 2. Non-goals
 - Live data, scraping, automatic updates, or a news feed (links to official news pages only).
@@ -30,14 +31,16 @@ on request, or the user exports it, edits it by hand and imports it, and the cha
 - **Data layer:** `<script type="application/json" id="fusion-data">` holds the entries;
   `<script type="application/json" id="fusion-schema">` holds the allowed values (`kind`,
   `approach`, `status`, `region`, `topics`), the required fields per kind (`required`), the kinds
-  that need coordinates in Europe (`map_kinds`) and the map area (`europe_bounds`). Both the page's
+  that need coordinates (`map_kinds`) and the valid coordinate range (`map_bounds`). Both the page's
   import check and the Python tests read the schema block, so the rules exist once.
 - **Design system:** [design-system/fusion-map/MASTER.md](design-system/fusion-map/MASTER.md)
-  (data-dense dashboard, blue data and amber highlights, Fira Sans/Fira Code). Only its colors,
+  (data-dense dashboard, "Lab" palette: graphite text, teal machines, magenta companies;
+  Fira Sans/Fira Code). Only its colors,
   fonts and spacing; web fonts from Google Fonts with system fallbacks, same layout offline.
-- **Map:** inline SVG country outlines from Natural Earth 1:50m Admin-0 (public domain), generated
-  once and pasted into the HTML; no generator script in the repo. Projection used for outlines and
-  dots alike: `x = lon · cos(52°)`, `y = −lat`. Map area 25°W–45°E, 34°N–71°N.
+- **Map:** inline SVG world outlines from Natural Earth 1:50m Admin-0 (public domain, via the
+  `world-atlas` package), split at the 180° meridian, generated once and pasted into the HTML; no
+  generator script in the repo. Projection for outlines and dots alike: Equal Earth (formula in the
+  page). Map area: the whole world from 84°N to 58°S (no Antarctica).
 - **Accessibility** ([.claude/rules/ui.md](.claude/rules/ui.md)): status never by color alone,
   text contrast ≥ 4.5:1, everything works by keyboard, errors appear next to their control.
 - **Tests:** Python only (the repo gate). Pure validation in `src/app/fusion_data.py`; the tests in
@@ -51,9 +54,9 @@ Top level: `{"updated": "YYYY-MM-DD", "entries": [...]}`. Every entry has `id` (
 
 | `kind` | Extra required | Extra optional | Shown |
 |---|---|---|---|
-| `device` (public machine) | `approach`, `status`; `lat`/`lon` if in Europe | `operator`, `research_topics` (free text list), `milestones` | map / side column |
-| `company` (VC-funded) | `approach`, `status` (of flagship), `flagship`; `lat`/`lon` (HQ) if in Europe | `funding`, `milestones` | map / side column, Companies tab |
-| `investor` (VC firm) | `invests_in` (company ids); `lat`/`lon` if in Europe | — | map / side column, only with "VC firms" on |
+| `device` (public machine) | `approach`, `status`, `lat`/`lon` | `operator`, `research_topics` (free text list), `milestones` | map |
+| `company` (VC-funded) | `approach`, `status` (of flagship), `flagship`, `lat`/`lon` (HQ) | `funding`, `milestones` | map, Companies tab |
+| `investor` (VC firm) | `invests_in` (company ids), `lat`/`lon` | — | map, only with "VC firms" on |
 | `institute` (no own machine) | `topics` (from schema list) | `collaborations` | Research tab only |
 
 - `approach`: `tokamak` · `stellarator` · `icf` · `other`. `status`: `operating` ·
@@ -96,7 +99,7 @@ screenshot (the `run` skill) and reported.
   └──────────┴──────────────────────────────┴──────────────────────┘
   ```
   Side columns, Import/Export and "VC firms" stay empty or disabled until M3–M5; zoom
-  arrives in M2.
+  arrives in M2. (M3 later replaced the Europe map and side columns with a world map.)
 - **Acceptance criteria:**
   - [test] The `fusion-data` and `fusion-schema` blocks parse as JSON; `validate(data, schema)`
     returns no errors for the shipped data.
@@ -130,7 +133,8 @@ screenshot (the `run` skill) and reported.
   Culham/Oxford can be looked at closely. Done by changing the SVG `viewBox`, without a map library.
 - **Acceptance criteria:** (UI only, no [test] criterion: nothing here is reachable from Python)
   - [eye] Mouse wheel / trackpad pinch zooms around the pointer; dragging pans; zoom range 1×–12×
-    (12× ≈ 250 km wide, enough to separate Garching from central Munich).
+    (12× ≈ 250 km wide, enough to separate Garching from central Munich). M3 raised the range to
+    1×–100× for the world map.
   - [eye] Buttons "+", "−" and "Reset view" with visible labels or `aria-label`, keyboard-operable;
     with the map focused, `+`/`−` zoom and the arrow keys pan.
   - [eye] Dots, rings and diamonds keep their screen size at every zoom level; the 12 px fan-out
@@ -145,23 +149,33 @@ screenshot (the `run` skill) and reported.
   - Filters and (from M5) imports keep the current view.
 - **Dependencies:** M1.
 
-### M3 — Non-European players in the side columns
-- **Status:** planned
-- **Deliverable:** left column "Americas", right column "Asia & Middle East" with dot + name +
-  one-line description for every `device`/`company` of those regions; seed data of 10–15 entries.
+### M3 — World map with all players
+- **Status:** in progress (verified by: `tests/test_fusion_data.py`; [eye] checked in headless
+  Chromium 2026-11-30 at 1440 and 900 px; awaiting the user's seed-data review before done)
+- **Deliverable:** the Europe map and side columns are replaced by one world map (user's choice,
+  2026-11-30) in the "Lab" palette; seed data of 25–40 public machines and companies outside
+  Europe (at least 10 each in the Americas and in Asia & Middle East), each with coordinates and
+  researched from public sources (scope widened by the user on 2026-11-30). Institutes stay in M7,
+  investors in M4, funding figures in M6.
 - **Acceptance criteria:**
-  - [test] Non-Europe entries validate without `lat`/`lon`.
-  - [eye] Each column lists its region's entries sorted by country, then name, with the same
-    status shapes as the map; clicking or Enter opens the same drawer.
-  - [eye] The approach checkboxes filter the side columns too.
-- **Edge cases:** an empty region column shows "No entries" instead of collapsing; long names wrap
-  and don't widen the column.
-- **Dependencies:** M1.
+  - [test] Every `device`, `company` and `investor` needs `lat`/`lon` in any region; a missing
+    one, or a position outside −180…180 / −90…90, is a validation error.
+  - [test] The shipped data has 25–40 non-European devices/companies, at least 10 in each
+    non-European region, each with coordinates.
+  - [eye] The page opens on the whole world; every device/company is one dot with the M1 shapes,
+    drawer and filters; zoom goes from 1× to 100× (≈ 320 km wide at Munich).
+  - [eye] The legend gives each meaning one symbol: status as neutral shapes, kind as color
+    swatches (teal public machine, magenta company).
+  - [eye] Text contrast ≥ 4.5:1; teal and magenta stay apart under simulated color blindness.
+- **Edge cases:** polygons that cross the 180° meridian (Russia, Fiji) are split, so no lines run
+  across the map; dots closer than 12 px fan out as in M1, also at world zoom; below 1024 px the
+  map takes the full width.
+- **Dependencies:** M1, M2.
 
 ### M4 — VC firms layer
 - **Status:** planned
 - **Deliverable:** `investor` entries (seed: the most prominent fusion investors) as diamonds on
-  the map or in the side columns, behind the "VC firms" checkbox, off by default.
+  the map, behind the "VC firms" checkbox, off by default.
 - **Acceptance criteria:**
   - [test] Every `invests_in` id refers to an existing `company`; an unknown id is a validation
     error.
@@ -169,7 +183,7 @@ screenshot (the `run` skill) and reported.
     diamond.
   - [eye] An investor's drawer lists its portfolio companies; clicking one opens that company's
     drawer (it is shown even if its approach checkbox is off).
-- **Edge cases:** an investor without coordinates in Europe goes to its region's side column.
+- **Edge cases:** an investor in the same city as a company fans out with it like any other dot.
 - **Dependencies:** M1, M3.
 
 ### M5 — Export, import, saved edits
@@ -179,7 +193,7 @@ screenshot (the `run` skill) and reported.
 - **Acceptance criteria:**
   - [eye] Export downloads the data currently shown as `fusion-data-YYYY-MM-DD.json`, formatted with
     two-space indentation.
-  - [eye] Importing a valid file redraws map, columns and drawer at once; a banner reads
+  - [eye] Importing a valid file redraws map and drawer at once; a banner reads
     "Showing imported data (updated <date>)" and stays after a reload.
   - [eye] Reset removes the saved data and shows the built-in data; the banner disappears.
   - [test] The page's import check and `validate` agree: a fixture file with one error of each kind
@@ -255,10 +269,11 @@ screenshot (the `run` skill) and reported.
 - **UI behavior has no automated test** (user's choice, no Playwright). Mitigation: each [eye]
   criterion is checked with a screenshot and reported per milestone. Revisit if a UI regression
   slips through twice.
-- **Outline detail when zoomed.** Natural Earth 1:50m borders look coarse at 12×. Accepted:
+- **Outline detail when zoomed.** Natural Earth 1:50m borders look coarse at 100×. Accepted:
   dots are what matters; switch to 1:10m only for the visible area if the user finds it ugly.
-- **Size of the map outlines.** Assumption: simplified Natural Earth 1:50m for the map area fits in
-  about 150 KB. If the file gets sluggish, simplify further (fewer points), not a map library.
+- **Size of the map outlines.** The world outlines at 1:50m make the page about 1 MB (the Europe
+  map was about 150 KB). Not measured for speed yet; if the file gets sluggish,
+  simplify further (fewer points, drop small islands), not a map library.
 - **`localStorage` on `file://`** differs between browsers. Verify in Chrome, Firefox and Safari in
   M5; the "won't survive a reload" note covers the failure.
 - **`usd_m` is a one-time conversion.** It's for ranking only and shown with "≈".

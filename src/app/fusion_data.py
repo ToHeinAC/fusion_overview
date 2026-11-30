@@ -1,6 +1,6 @@
 """Validation of the fusion map's data layer (web/fusion-map.html): pure, no I/O.
 
-The rules' values (allowed enums, required fields, map bounds) come from the page's
+The rules' values (allowed enums, required fields, valid coordinates) come from the page's
 ``fusion-schema`` block, so the page and these checks share one definition.
 """
 
@@ -38,7 +38,7 @@ def _entry_errors(entry: Mapping[str, Any], schema: Mapping[str, Any]) -> list[s
     errors: list[str] = []
     kind = entry.get("kind")
     required = [*schema["required"]["all"], *schema["required"].get(kind, [])]
-    on_map = entry.get("region") == "europe" and kind in schema["map_kinds"]
+    on_map = kind in schema["map_kinds"]
     if on_map:
         required += ["lat", "lon"]
     errors += [f"missing field '{field}'" for field in required if field not in entry]
@@ -56,9 +56,9 @@ def _entry_errors(entry: Mapping[str, Any], schema: Mapping[str, Any]) -> list[s
 
     if on_map and "lat" in entry and "lon" in entry:
         lat, lon = entry["lat"], entry["lon"]
-        bounds = schema["europe_bounds"]
+        bounds = schema["map_bounds"]
         if not (_in_range(lat, bounds["lat"]) and _in_range(lon, bounds["lon"])):
-            errors.append(f"position lat {lat!r}, lon {lon!r} is outside the Europe map area")
+            errors.append(f"position lat {lat!r}, lon {lon!r} is outside the map area")
     return errors
 
 

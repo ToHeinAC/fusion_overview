@@ -3,6 +3,7 @@
 import copy
 import json
 import re
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -70,6 +71,19 @@ def test_shipped_seed_size_and_fields(shipped: Any) -> None:
     assert all(e.get("website") and e.get("checked") for e in entries)
 
 
+def test_shipped_non_europe_seed(shipped: Any) -> None:
+    outside = [
+        e
+        for e in shipped["entries"]
+        if e["region"] != "europe" and e["kind"] in {"device", "company"}
+    ]
+    assert 25 <= len(outside) <= 40
+    per_region = Counter(e["region"] for e in outside)
+    assert set(per_region) == {"americas", "asia-middle-east"}
+    assert min(per_region.values()) >= 10
+    assert all("lat" in e and "lon" in e for e in outside)
+
+
 def test_synthetic_entry_is_valid(schema: Any) -> None:
     assert validate(data_with(), schema) == []
 
@@ -105,16 +119,16 @@ def test_synthetic_entry_is_valid(schema: Any) -> None:
             "Entry 'test-tokamak': checked '28.11.2026' is not a date (YYYY-MM-DD)",
         ),
         (
-            {"lon": -30.0},
-            "Entry 'test-tokamak': position lat 48.26, lon -30.0 is outside the Europe map area",
+            {"lon": -180.5},
+            "Entry 'test-tokamak': position lat 48.26, lon -180.5 is outside the map area",
         ),
         (
-            {"lat": 72},
-            "Entry 'test-tokamak': position lat 72, lon 11.67 is outside the Europe map area",
+            {"lat": 91},
+            "Entry 'test-tokamak': position lat 91, lon 11.67 is outside the map area",
         ),
         (
             {"lat": "48"},
-            "Entry 'test-tokamak': position lat '48', lon 11.67 is outside the Europe map area",
+            "Entry 'test-tokamak': position lat '48', lon 11.67 is outside the map area",
         ),
     ],
 )
@@ -135,8 +149,16 @@ def test_kind_specific_required_field(schema: Any) -> None:
     assert validate(data, schema) == ["Entry 'test-tokamak': missing field 'flagship'"]
 
 
-def test_non_europe_entry_needs_no_position(schema: Any) -> None:
-    assert validate(data_with(region="americas", lat=None, lon=None), schema) == []
+@pytest.mark.parametrize("region", ["americas", "asia-middle-east"])
+@pytest.mark.parametrize("kind", ["device", "company"])
+def test_non_europe_entry_needs_position(schema: Any, region: str, kind: str) -> None:
+    data = data_with(region=region, kind=kind, flagship="X-1", lat=None)
+    assert validate(data, schema) == ["Entry 'test-tokamak': missing field 'lat'"]
+
+
+def test_position_anywhere_on_earth_is_valid(schema: Any) -> None:
+    data = data_with(region="asia-middle-east", lat=-33.87, lon=151.21)  # Sydney
+    assert validate(data, schema) == []
 
 
 def test_malformed_top_level(schema: Any) -> None:
