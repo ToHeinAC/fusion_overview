@@ -109,7 +109,7 @@ body {
   display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-md);
   align-items: start; padding: var(--space-md) var(--space-lg);
 }
-.legend-title, .drawer h3 {
+.legend-title, .drawer h3, .topic h2 {
   margin: 0 0 var(--space-sm);
   font: 600 12px/1.4 var(--font-heading); letter-spacing: 0.06em; text-transform: uppercase;
   color: var(--color-muted-foreground);
@@ -216,9 +216,9 @@ body {
 .drawer .milestones { padding: 0; list-style: none; }
 .milestones li { display: grid; grid-template-columns: 44px 1fr; gap: var(--space-sm); }
 .year { font-family: var(--font-heading); font-weight: 600; }
-.drawer .links { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); padding: 0; list-style: none; }
-.drawer a, .linkish { color: var(--color-primary); text-underline-offset: 2px; }
-.drawer a:hover, .linkish:hover { text-decoration-thickness: 2px; }
+.drawer .links, .card .links { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); padding: 0; list-style: none; }
+.drawer a, .card a, .linkish { color: var(--color-primary); text-underline-offset: 2px; }
+.drawer a:hover, .card a:hover, .linkish:hover { text-decoration-thickness: 2px; }
 .linkish {
   padding: 0; font: inherit; text-align: left; text-decoration: underline;
   background: none; border: 0; cursor: pointer;
@@ -260,6 +260,25 @@ body {
 .next-goal .year { margin-right: var(--space-sm); }
 .table-note { margin: var(--space-sm) 0 0; font-size: 13px; color: var(--color-muted-foreground); }
 
+/* Research tab: institute cards per topic */
+.research { padding: var(--space-md) var(--space-lg); }
+.topic + .topic { margin-top: var(--space-lg); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-md); margin: 0; padding: 0; list-style: none; }
+.card {
+  display: flex; flex-direction: column; gap: var(--space-sm); height: 100%;
+  padding: var(--space-md); font-size: 14px;
+  background: var(--color-card); border: 1px solid var(--color-border); border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+}
+.card h3 { margin: 0; font: 600 15px/1.3 var(--font-heading); }
+.card h3 abbr { font-weight: 500; color: var(--color-muted-foreground); text-decoration: none; }
+.card p, .card ul { margin: 0; }
+.card h4 { margin: 0 0 2px; font-size: 13px; font-weight: 600; color: var(--color-muted-foreground); }
+.card ul { padding-left: 18px; }
+.collab-note { display: block; color: var(--color-muted-foreground); }
+.card .links { margin-top: auto; }
+.card .checked { font-size: 12px; }
+
 .footer { margin: 0; padding: 0 var(--space-lg) var(--space-md); font-size: 13px; color: var(--color-muted-foreground); }
 
 @media (max-width: 1023.98px) {
@@ -276,7 +295,7 @@ body {
   <nav class="tabs" role="tablist" aria-label="Views">
     <button class="tab" role="tab" id="tab-map" aria-selected="true" aria-controls="view-map">Map</button>
     <button class="tab" role="tab" id="tab-companies" aria-selected="false" aria-controls="view-companies" tabindex="-1">Companies</button>
-    <button class="tab" role="tab" aria-selected="false" disabled title="Coming in a later version">Research</button>
+    <button class="tab" role="tab" id="tab-research" aria-selected="false" aria-controls="view-research" tabindex="-1">Research</button>
   </nav>
   <div class="data-io">
     <div class="actions">
@@ -356,6 +375,11 @@ body {
     </table>
   </div>
   <p class="table-note">Funding is the total raised as reported; "≈" converts it to US dollars at the exchange rate of its month, for ranking only. Select a company to see it on the map.</p>
+</div>
+
+<div class="research" id="view-research" role="tabpanel" aria-labelledby="tab-research" hidden>
+  <div id="research-sections"></div>
+  <p class="table-note">Institutes without a fusion machine of their own, grouped by the engineering problems they work on. Each collaboration links to the public source that confirms it; select a company to see it on the map.</p>
 </div>
 </main>
 <p class="footer">Data updated <span id="updated"></span>. Map outlines: Natural Earth (public domain).</p>
@@ -1366,6 +1390,222 @@ body {
         "https://www.orrick.com/en/News/2024/06/Accelerating-the-Deployment-of-Fusion-Energy-Xcimer-Energy-Inc-Raises-100-Million"
       ],
       "checked": "2026-11-30"
+    },
+    {
+      "id": "kit", "name": "Karlsruhe Institute of Technology (KIT)", "kind": "institute", "region": "europe",
+      "country": "DE", "city": "Karlsruhe",
+      "topics": ["fuel cycle & tritium breeding", "heating & current drive", "superconducting magnets"],
+      "collaborations": [
+        {
+          "company": "proxima-fusion",
+          "source": "https://www.proximafusion.com/press-news/proxima-is-partnering-with-thales-kit-and-diamond-materials-to-build-the-microwave-heating-systems-for-tomorrows-fusion-power-plants",
+          "note": "KIT-led HeatQIS project develops 240 GHz gyrotron heating for Proxima's Alpha stellarator (2026)"
+        },
+        {
+          "company": "gauss-fusion",
+          "source": "https://www.kit.edu/kit/english/pi_2026_068_kit-becomes-research-hub-for-fusion-technology.php",
+          "note": "Partner in the KIT-coordinated federal fusion hub for fuel cycle and materials (2026)"
+        }
+      ],
+      "description": "Develops breeding blankets, the tritium fuel cycle (Tritium Laboratory Karlsruhe), plasma heating systems and superconducting fusion magnets.",
+      "website": "https://www.fusion.kit.edu/",
+      "news_url": "https://www.fusion.kit.edu/400.php",
+      "sources": [
+        "https://www.fusion.kit.edu/",
+        "https://www.itep.kit.edu/english/model_coils_for_fusion.php",
+        "https://www.kit.edu/kit/english/pi_2026_068_kit-becomes-research-hub-for-fusion-technology.php"
+      ],
+      "checked": "2026-11-30"
+    },
+    {
+      "id": "fz-juelich", "name": "Forschungszentrum Jülich – Institute of Fusion Energy and Nuclear Waste Management (IFN)", "kind": "institute", "region": "europe",
+      "country": "DE", "city": "Jülich",
+      "topics": ["plasma-facing materials / first wall", "theory & simulation"],
+      "collaborations": [
+        {
+          "company": "proxima-fusion",
+          "source": "https://www.proximafusion.com/press-news/proxima-fusion-awarded-grant-from-bmbf-to-partner-with-the-university-of-bonn-forschungszentrum-julich-and-the-technical-university-of-munich-on-ai-for-fusion-engineering",
+          "note": "BMBF-funded 'AI for Fusion Engineering' project: AI models of wall erosion and heat flux for stellarators (2024)"
+        },
+        {
+          "company": "tokamak-energy",
+          "source": "https://tokamakenergy.com/2025/01/28/tokamak-energy-and-university-of-birmingham-win-epsrc-prosperity-partnership-to-accelerate-fusion-power-plant-shielding-technologies/",
+          "note": "Partner in the FURESHMA project testing tungsten-based magnet shielding for spherical tokamaks (2025)"
+        }
+      ],
+      "description": "Researches plasma-wall interaction, plasma-facing materials under extreme heat loads, and edge-plasma modelling for future reactors.",
+      "website": "https://www.fz-juelich.de/en/ifn",
+      "news_url": "https://www.fz-juelich.de/en/ifn/ifn-1/news-1",
+      "sources": [
+        "https://www.fz-juelich.de/en/ifn/ifn-1"
+      ],
+      "checked": "2026-11-30"
+    },
+    {
+      "id": "enea-brasimone", "name": "ENEA Brasimone Research Centre", "kind": "institute", "region": "europe",
+      "country": "IT", "city": "Camugnano",
+      "topics": ["fuel cycle & tritium breeding"],
+      "collaborations": [
+        {
+          "company": "gauss-fusion",
+          "source": "https://www.media.enea.it/en/press-releases-and-news/years-archive/year-2024/energy-enea-and-gauss-fusion-partner-up-for-nuclear-fusion.html",
+          "note": "ENEA partnership on blanket, fuel cycle, superconductivity and neutronics technologies (2024)"
+        }
+      ],
+      "description": "ENEA centre for liquid-metal technology and materials for harsh environments, supporting magnetic-confinement fusion components such as breeding blankets.",
+      "website": "https://www.brasimone.enea.it/",
+      "sources": [
+        "https://www.brasimone.enea.it/"
+      ],
+      "checked": "2026-11-30"
+    },
+    {
+      "id": "ukaea-librti", "name": "UKAEA LIBRTI (Lithium Breeding Tritium Innovation)", "kind": "institute", "region": "europe",
+      "country": "GB", "city": "Culham",
+      "topics": ["fuel cycle & tritium breeding"],
+      "collaborations": [
+        {
+          "company": "commonwealth-fusion-systems",
+          "source": "https://www.gov.uk/government/news/cfs-named-first-international-partner-in-ukaeas-librti-programme",
+          "note": "First international partner: designs and runs breeder blanket experiments at the LIBRTI facility (2026)"
+        }
+      ],
+      "description": "UKAEA programme and neutron-source testbed at Culham proving that breeder blanket prototypes can produce tritium from lithium.",
+      "website": "https://www.ukaea.org/work/librti/",
+      "news_url": "https://www.ukaea.org/news/",
+      "sources": [
+        "https://www.ukaea.org/work/librti/"
+      ],
+      "checked": "2026-11-30"
+    },
+    {
+      "id": "psi", "name": "Paul Scherrer Institute (PSI)", "kind": "institute", "region": "europe",
+      "country": "CH", "city": "Villigen",
+      "topics": ["superconducting magnets"],
+      "collaborations": [
+        {
+          "company": "proxima-fusion",
+          "source": "https://www.psi.ch/en/news/psi-stories/eine-neue-partnerschaft-fuer-die-kernfusion",
+          "note": "Framework agreement to develop high-temperature superconducting magnet technology (2024)"
+        },
+        {
+          "company": "tokamak-energy",
+          "source": "https://psi.ch/en/science/scientific-highlights/stronger-magnets-faster-particles-new-physics",
+          "note": "Collaboration and licensing agreement on no-insulation HTS coil technology for PSI's 18 T magnet (2022)"
+        }
+      ],
+      "description": "Develops high-field HTS magnets and superconducting cable technology, with industrial collaborations for fusion energy.",
+      "website": "https://www.psi.ch/en/cas/superconducting-systems",
+      "sources": [
+        "https://www.psi.ch/en/cas/superconducting-systems"
+      ],
+      "checked": "2026-11-30"
+    },
+    {
+      "id": "oxford", "name": "University of Oxford (Physics and Engineering Science)", "kind": "institute", "region": "europe",
+      "country": "GB", "city": "Oxford",
+      "topics": ["diagnostics", "theory & simulation"],
+      "collaborations": [
+        {
+          "company": "first-light-fusion",
+          "source": "https://eng.ox.ac.uk/news/oxford-university-joins-imperial-and-york-in-12-million-fusion-power-industry-partnership",
+          "note": "£12M Prosperity Partnership: X-ray imaging studies of hydrodynamics and heat transport in targets (2023)"
+        }
+      ],
+      "description": "Studies inertial fusion and high energy density physics with high-power lasers, X-ray diagnostics and modelling.",
+      "website": "https://www.physics.ox.ac.uk/research/group/laser-fusion-and-extreme-field-physics",
+      "sources": [
+        "https://www.physics.ox.ac.uk/research/group/oxford-centre-high-energy-density-science-oxcheds"
+      ],
+      "checked": "2026-11-30"
+    },
+    {
+      "id": "lmu-cala", "name": "LMU Munich – Centre for Advanced Laser Applications (CALA)", "kind": "institute", "region": "europe",
+      "country": "DE", "city": "Garching",
+      "topics": ["diagnostics"],
+      "collaborations": [
+        {
+          "company": "marvel-fusion",
+          "source": "https://www.lmu.de/en/newsroom/news-overview/news/laser-research-lmu-and-marvel-fusion-agree-on-cooperation-to-research-laser-based-nuclear-fusion-ec7dbf9c.html",
+          "note": "Five-year joint laser-fusion research and laser upgrade at CALA; LION 2 chamber opened 2025 (2022)"
+        }
+      ],
+      "description": "University high-power laser centre where laser-matter interaction experiments for laser-driven fusion are run.",
+      "website": "https://cala-laser.de/",
+      "sources": [
+        "https://www.marvelfusion.com/newsroom/milestone-for-fusion-research-inauguration-of-marvel-fusions-new-experimental-chamber-lion-2-at-cala-in-garching-munich"
+      ],
+      "checked": "2026-11-30"
+    },
+    {
+      "id": "vtt", "name": "VTT Technical Research Centre of Finland", "kind": "institute", "region": "europe",
+      "country": "FI", "city": "Espoo",
+      "topics": ["remote handling & maintenance", "plasma-facing materials / first wall"],
+      "description": "Develops remote maintenance systems for ITER and DEMO and models radiation-tolerant fusion materials and plasma-wall interaction.",
+      "website": "https://www.vttresearch.com/en/ourservices/fusion-energy-research-and-services",
+      "sources": [
+        "https://www.vttresearch.com/en/ourservices/fusion-energy-research-and-services"
+      ],
+      "checked": "2026-11-30"
+    },
+    {
+      "id": "mit-psfc", "name": "MIT Plasma Science and Fusion Center (PSFC)", "kind": "institute", "region": "americas",
+      "country": "US", "city": "Cambridge",
+      "topics": ["superconducting magnets"],
+      "collaborations": [
+        {
+          "company": "commonwealth-fusion-systems",
+          "source": "https://news.mit.edu/2021/MIT-CFS-major-advance-toward-fusion-energy-0908",
+          "note": "Designed, built and tested the 20 T high-temperature superconducting magnet for SPARC (2021)"
+        }
+      ],
+      "description": "MIT research centre for fusion and plasma science, from HTS magnet development to plasma simulation.",
+      "website": "https://www.psfc.mit.edu/",
+      "news_url": "https://www.psfc.mit.edu/news",
+      "checked": "2026-11-30"
+    },
+    {
+      "id": "ornl", "name": "Oak Ridge National Laboratory (ORNL)", "kind": "institute", "region": "americas",
+      "country": "US", "city": "Oak Ridge",
+      "topics": ["plasma-facing materials / first wall", "fuel cycle & tritium breeding"],
+      "collaborations": [
+        {
+          "company": "type-one-energy",
+          "source": "https://www.ornl.gov/news/ornl-partner-type-one-energy-ut-world-class-facility-validate-next-gen-fusion",
+          "note": "Partners with UT Knoxville on a helium-cooled high-heat-flux test facility at TVA's Bull Run site (2026)"
+        },
+        {
+          "company": "tokamak-energy",
+          "source": "https://tokamakenergy.com/2025/01/28/tokamak-energy-and-university-of-birmingham-win-epsrc-prosperity-partnership-to-accelerate-fusion-power-plant-shielding-technologies/",
+          "note": "Partner in the FURESHMA project testing tungsten-based magnet shielding for spherical tokamaks (2025)"
+        }
+      ],
+      "description": "US national lab for fusion materials (MPEX plasma-material test device), blanket and fuel cycle technology, heating and remote handling.",
+      "website": "https://www.ornl.gov/fusion/",
+      "checked": "2026-11-30"
+    },
+    {
+      "id": "srnl", "name": "Savannah River National Laboratory (SRNL)", "kind": "institute", "region": "americas",
+      "country": "US", "city": "Aiken",
+      "topics": ["fuel cycle & tritium breeding", "safety & licensing"],
+      "collaborations": [
+        {
+          "company": "general-fusion",
+          "source": "https://www.srnl.gov/news-releases/srnl-receives-2-infuse-awards-will-partner-with-general-atomics-and-general-fusion-to-advance-fusion-energy",
+          "note": "INFUSE award to model the tritium inventory of a General Fusion power plant (2022)"
+        },
+        {
+          "company": "commonwealth-fusion-systems",
+          "source": "https://www.srnl.gov/matter_magazine/fusion-fuel-cycle-research/",
+          "note": "Real-time corrosion monitoring for CFS's FLiBe molten-salt blanket (2023)"
+        }
+      ],
+      "description": "Applies six decades of tritium handling to fusion fuel cycles: faster processing, lower tritium inventory and real-time tritium accounting.",
+      "website": "https://www.srnl.gov/fact-sheets/fusion-demonstrations-at-savannah-river/",
+      "sources": [
+        "https://www.srnl.gov/fact-sheets/fusion-demonstrations-at-savannah-river/"
+      ],
+      "checked": "2026-11-30"
     }
   ]
 }
@@ -1566,6 +1806,13 @@ body {
       htmlEl("span", { className: "sr-only", textContent: " (opens in a new tab)" }));
   }
 
+  function linkList(e) {
+    return htmlEl("ul", { className: "links" },
+      htmlEl("li", {}, externalLink(e.website, "Website")),
+      e.news_url ? htmlEl("li", {}, externalLink(e.news_url, "News")) : null,
+      ...(e.sources || []).map((url, i) => htmlEl("li", {}, externalLink(url, `Source ${i + 1}`))));
+  }
+
   function section(title, list) {
     return htmlEl("section", {}, htmlEl("h3", { textContent: title }), list);
   }
@@ -1599,11 +1846,6 @@ body {
       ...fact("Location", `${e.city}, ${countryName(e.country)}`),
       ...(e.operator ? fact("Operator", e.operator) : []));
 
-    const links = htmlEl("ul", { className: "links" },
-      htmlEl("li", {}, externalLink(e.website, "Website")),
-      e.news_url ? htmlEl("li", {}, externalLink(e.news_url, "News")) : null,
-      ...(e.sources || []).map((url, i) => htmlEl("li", {}, externalLink(url, `Source ${i + 1}`))));
-
     const topics = e.research_topics?.length
       ? section("Research topics", htmlEl("ul", {}, ...e.research_topics.map((t) => htmlEl("li", { textContent: t }))))
       : null;
@@ -1612,6 +1854,11 @@ body {
           htmlEl("li", {}, htmlEl("span", { className: "year", textContent: m.year }), htmlEl("span", { textContent: m.goal })))))
       : null;
     const portfolio = e.invests_in?.length ? section("Portfolio", portfolioList(e.invests_in)) : null;
+    const collabs = e.kind === "company" ? collaborationsWith(e.id) : [];
+    const collaborations = collabs.length
+      ? section("Collaborations", htmlEl("ul", {}, ...collabs.map(([institute, c]) =>
+          htmlEl("li", {}, `${institute.name} – `, externalLink(c.source, "source")))))
+      : null;
 
     return [
       htmlEl("div", { className: "drawer-head" },
@@ -1625,7 +1872,8 @@ body {
       topics,
       milestones,
       portfolio,
-      section("Links", links),
+      collaborations,
+      section("Links", linkList(e)),
       htmlEl("p", { className: "checked", textContent: `Facts checked ${e.checked}` }),
     ].filter(Boolean);
   }
@@ -1897,17 +2145,61 @@ body {
     fundingTh.setAttribute("aria-sort", fundingDescending ? "descending" : "ascending");
   }
 
+  function openOnMap(id) {
+    selectTab(document.getElementById("tab-map"));
+    openDrawer(id);
+  }
+
   // A click anywhere on a row (Enter on its name button arrives as a click) opens the company on the map.
   companiesBody.addEventListener("click", (ev) => {
     const row = ev.target.closest("tr");
-    if (!row) return;
-    selectTab(document.getElementById("tab-map"));
-    openDrawer(row.dataset.id);
+    if (row) openOnMap(row.dataset.id);
   });
   document.getElementById("funding-sort").addEventListener("click", () => {
     fundingDescending = !fundingDescending;
     renderTable();
   });
+
+  // --- Research tab: one section per schema topic, an institute card in each of its topics.
+  const researchSections = document.getElementById("research-sections");
+
+  // [institute, collaboration] pairs naming the company, by institute name.
+  function collaborationsWith(companyId) {
+    return data.entries
+      .filter((e) => e.kind === "institute")
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .flatMap((i) => (i.collaborations || []).filter((c) => c.company === companyId).map((c) => [i, c]));
+  }
+
+  function collaborationItem(c) {
+    const company = byId.get(c.company);
+    const name = htmlEl("button", { className: "linkish", type: "button", textContent: company.name });
+    name.addEventListener("click", () => openOnMap(company.id));
+    return htmlEl("li", {}, name, " – ", externalLink(c.source, "source"),
+      c.note ? htmlEl("span", { className: "collab-note", textContent: c.note }) : null);
+  }
+
+  function instituteCard(e) {
+    const collabs = e.collaborations || [];
+    return htmlEl("li", {}, htmlEl("article", { className: "card" },
+      htmlEl("h3", {}, `${e.name} `, htmlEl("abbr", { title: countryName(e.country), textContent: `(${e.country})` })),
+      htmlEl("p", { textContent: e.description }),
+      collabs.length ? htmlEl("div", {}, htmlEl("h4", { textContent: "Collaborations" }),
+        htmlEl("ul", {}, ...collabs.map(collaborationItem))) : null,
+      linkList(e),
+      htmlEl("p", { className: "checked", textContent: `Facts checked ${e.checked}` })));
+  }
+
+  // Sections without institutes are left out.
+  function renderResearch() {
+    const institutes = data.entries.filter((e) => e.kind === "institute").sort((a, b) => a.name.localeCompare(b.name));
+    const sections = schema.topics.map((topic) => {
+      const cards = institutes.filter((e) => e.topics.includes(topic)).map(instituteCard);
+      return cards.length ? htmlEl("section", { className: "topic" },
+        htmlEl("h2", { textContent: topic }), htmlEl("ul", { className: "cards" }, ...cards)) : null;
+    }).filter(Boolean);
+    researchSections.replaceChildren(...(sections.length ? sections : [htmlEl("p", { textContent: "No institutes in the data." })]));
+  }
 
   // --- Tabs: click, or arrow keys / Home / End between the enabled tabs.
   const tabs = [...document.querySelectorAll(".tab:not(:disabled)")];
@@ -2005,6 +2297,27 @@ body {
     return ids.filter((id) => !companyIds.has(id)).map((id) => `invests_in '${id}' is not a company id`);
   }
 
+  // An institute shows in the Research section of each topic, so it needs at least one.
+  function topicErrors(e) {
+    if (!has(e, "topics")) return [];
+    if (!Array.isArray(e.topics)) return ["topics must be a list"];
+    if (!e.topics.length) return ["topics must list at least one topic"];
+    return e.topics.filter((t) => !schema.topics.includes(t)).map((t) => `topics '${t}' unknown`);
+  }
+
+  // A collaboration is verified by its https source and points to an existing company.
+  function collaborationErrors(e, companyIds) {
+    const collabs = has(e, "collaborations") ? e.collaborations : [];
+    if (!Array.isArray(collabs) || !collabs.every(isObject)) return ["collaborations must be a list of {company, source, note} objects"];
+    const errors = [];
+    for (const c of collabs) {
+      for (const k of ["company", "source"]) if (!has(c, k)) errors.push(`collaboration missing '${k}'`);
+      if (has(c, "company") && !companyIds.has(c.company)) errors.push(`collaboration company '${c.company}' is not a company id`);
+      if (has(c, "source") && !isHttps(c.source)) errors.push(`collaboration source '${c.source}' is not an https URL`);
+    }
+    return errors;
+  }
+
   function validate(d) {
     if (!isObject(d) || !Array.isArray(d.entries)) return ["Data must be an object with 'updated' and 'entries'"];
     const errors = isDate(d.updated) ? [] : [`updated '${d.updated}' is not a date (YYYY-MM-DD)`];
@@ -2015,7 +2328,8 @@ body {
       const label = has(e, "id") ? `Entry '${e.id}'` : `Entry #${i + 1}`;
       if (seen.has(e.id)) errors.push(`${label}: duplicate id`);
       seen.add(e.id);
-      const messages = [...entryErrors(e), ...typeErrors(e), ...fundingErrors(e), ...portfolioErrors(e, companyIds)];
+      const messages = [...entryErrors(e), ...typeErrors(e), ...fundingErrors(e), ...portfolioErrors(e, companyIds),
+        ...topicErrors(e), ...collaborationErrors(e, companyIds)];
       for (const m of messages) errors.push(`${label}: ${m}`);
     });
     return errors;
@@ -2038,6 +2352,7 @@ body {
     else [openId, drawer.hidden] = [null, true];
     render();
     renderTable();
+    renderResearch();
   }
 
   // Valid data that still fails to draw (e.g. a name that isn't text) puts the old data back.
@@ -2149,6 +2464,7 @@ body {
 
   legend();
   renderTable();
+  renderResearch();
   loadSaved();
   setView(VB);
   new ResizeObserver(render).observe(svg);

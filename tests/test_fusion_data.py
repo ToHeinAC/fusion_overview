@@ -219,6 +219,7 @@ def test_investor_needs_invests_in(schema: Any) -> None:
         (["test-co", "nope"], "Entry 'test-vc': invests_in 'nope' is not a company id"),
         (["test-tokamak"], "Entry 'test-vc': invests_in 'test-tokamak' is not a company id"),
         ("test-co", "Entry 'test-vc': invests_in must be a list of company ids"),
+        ([["test-co"]], "Entry 'test-vc': invests_in '['test-co']' is not a company id"),
     ],
 )
 def test_invests_in_must_name_existing_companies(schema: Any, invests_in: Any, error: str) -> None:
@@ -315,6 +316,14 @@ def test_import_fixture_has_one_error_of_each_kind(schema: Any) -> None:
         "Entry 'funding-bad': funding missing 'as_of'",
         "Entry 'funding-bad': funding usd_m must be a positive number",
         "Entry 'funding-bad': funding currency 'euro' is not a currency code (e.g. EUR)",
+        "Entry 'topic-unknown': topics 'magnets' unknown",
+        "Entry 'topics-empty': topics must list at least one topic",
+        "Entry 'topics-not-list': topics must be a list",
+        "Entry 'collab-bad': collaboration company 'nope' is not a company id",
+        "Entry 'collab-bad': collaboration source 'http://example.org' is not an https URL",
+        "Entry 'collab-not-list': collaborations must be a list of {company, source, note} objects",
+        "Entry 'collab-missing': collaboration missing 'company'",
+        "Entry 'collab-missing': collaboration missing 'source'",
     ]
 
 
@@ -348,3 +357,75 @@ def test_page_check_agrees_with_validate(schema: Any, shipped: Any) -> None:
     """The page's import check is a copy of validate; both must give the same messages."""
     datasets = [shipped, json.loads(IMPORT_ERRORS.read_text(encoding="utf-8"))]
     assert page_check(datasets) == [validate(d, schema) for d in datasets]
+
+
+def institute_data(**changes: Any) -> dict[str, Any]:
+    """A company `test-co` and an institute `test-lab` with ``changes``; None removes a field."""
+    company = {**DEVICE, "id": "test-co", "kind": "company", "flagship": "X-1"}
+    institute = {
+        **{k: v for k, v in DEVICE.items() if k not in {"approach", "status", "lat", "lon"}},
+        "id": "test-lab",
+        "kind": "institute",
+        "topics": ["superconducting magnets"],
+        "collaborations": [
+            {"company": "test-co", "source": "https://example.org/news", "note": "Magnet tests"}
+        ],
+    }
+    for key, value in changes.items():
+        if value is None:
+            institute.pop(key, None)
+        else:
+            institute[key] = value
+    return {"updated": "2026-11-30", "entries": [company, institute]}
+
+
+def test_institute_is_valid(schema: Any) -> None:
+    assert validate(institute_data(), schema) == []
+    assert validate(institute_data(collaborations=None), schema) == []
+
+
+@pytest.mark.parametrize(
+    ("changes", "error"),
+    [
+        ({"topics": None}, "missing field 'topics'"),
+        ({"topics": ["magnets"]}, "topics 'magnets' unknown"),
+        ({"topics": []}, "topics must list at least one topic"),
+        ({"topics": "diagnostics"}, "topics must be a list"),
+        (
+            {"collaborations": [{"source": "https://example.org"}]},
+            "collaboration missing 'company'",
+        ),
+        ({"collaborations": [{"company": "test-co"}]}, "collaboration missing 'source'"),
+        (
+            {"collaborations": [{"company": "nope", "source": "https://example.org"}]},
+            "collaboration company 'nope' is not a company id",
+        ),
+        (
+            {"collaborations": [{"company": "test-co", "source": "http://example.org"}]},
+            "collaboration source 'http://example.org' is not an https URL",
+        ),
+        (
+            {"collaborations": [{"company": ["test-co"], "source": "https://example.org"}]},
+            "collaboration company '['test-co']' is not a company id",
+        ),
+        (
+            {"collaborations": ["test-co"]},
+            "collaborations must be a list of {company, source, note} objects",
+        ),
+        (
+            {"collaborations": {"company": "test-co"}},
+            "collaborations must be a list of {company, source, note} objects",
+        ),
+    ],
+)
+def test_institute_rules(schema: Any, changes: dict[str, Any], error: str) -> None:
+    assert validate(institute_data(**changes), schema) == [f"Entry 'test-lab': {error}"]
+
+
+def test_shipped_institutes(shipped: Any) -> None:
+    institutes = [e for e in shipped["entries"] if e["kind"] == "institute"]
+    assert 8 <= len(institutes) <= 12
+    with_collabs = [e for e in institutes if e.get("collaborations")]
+    assert len(with_collabs) >= len(institutes) // 2
+    partners = Counter(c["company"] for e in with_collabs for c in e["collaborations"])
+    assert max(partners.values()) >= 2, "no company with collaborations from several institutes"

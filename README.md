@@ -22,6 +22,10 @@ web fonts need a network; without it the page falls back to system fonts).
   currencies, converted once at the exchange rate of its month; undisclosed funding stays last.
   The next milestone is the earliest goal from this year on. Select a row (or Tab to the name and
   press Enter) to see the company on the map with its drawer open. Arrow keys move between tabs.
+- **Research tab:** institutes without a fusion machine of their own, one section per engineering
+  topic (an institute shows in each of its topics; empty topics are hidden). A card lists the
+  institute's verified collaborations with companies, each with its source; select a company to
+  see it on the map. A company's drawer lists the same collaborations.
 - **Update the data** by asking Claude Code in this repo ("add X", "Y reached first plasma"); it
   edits the data block, records sources and the checked date, and runs the validation.
 - **Edit the data yourself:** **Export JSON** downloads the data shown as
@@ -65,7 +69,21 @@ Ventures, Lowercarbon Capital, Khosla Ventures, Prelude Ventures, Future Venture
 Venture Partners, General Catalyst (Americas); Cherry Ventures, Balderton Capital, Plural,
 Earlybird, Hedosophia (Europe). A firm's drawer lists its portfolio companies, each with a source.
 
-Coming next ([PRD.md](PRD.md)): research institutes by engineering topic (M7).
+Research institutes (11, Research tab; updated 2026-11-30), each with its collaborations:
+
+| Topic | Institutes |
+|---|---|
+| Plasma-facing materials / first wall | FZ Jülich, VTT, ORNL |
+| Fuel cycle & tritium breeding | KIT, ENEA Brasimone, UKAEA LIBRTI, ORNL, SRNL |
+| Superconducting magnets | KIT, PSI, MIT PSFC |
+| Heating & current drive | KIT |
+| Diagnostics | University of Oxford, LMU CALA |
+| Theory & simulation | FZ Jülich, University of Oxford |
+| Remote handling & maintenance | VTT |
+| Safety & licensing | SRNL |
+
+Most collaborations: Commonwealth Fusion Systems (MIT PSFC, UKAEA LIBRTI, SRNL), Proxima Fusion
+(KIT, FZ Jülich, PSI) and Tokamak Energy (FZ Jülich, PSI, ORNL).
 
 ## Technical design
 

@@ -5,7 +5,7 @@ The rules' values (allowed enums, required fields, valid coordinates) come from 
 """
 
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Hashable, Mapping, Sequence
 from datetime import date
 from typing import Any, cast
 
@@ -109,12 +109,46 @@ def _funding_errors(entry: Mapping[str, Any], schema: Mapping[str, Any]) -> list
     return errors
 
 
+def _is_company(value: object, company_ids: set[object]) -> bool:
+    """A set lookup raises on lists and objects; those are never a company id."""
+    return isinstance(value, Hashable) and value in company_ids
+
+
 def _portfolio_errors(entry: Mapping[str, Any], company_ids: set[object]) -> list[str]:
     portfolio = entry.get("invests_in", [])
     if not isinstance(portfolio, list):
         return ["invests_in must be a list of company ids"]
     ids = cast("list[object]", portfolio)
-    return [f"invests_in '{i}' is not a company id" for i in ids if i not in company_ids]
+    return [f"invests_in '{i}' is not a company id" for i in ids if not _is_company(i, company_ids)]
+
+
+def _topic_errors(entry: Mapping[str, Any], schema: Mapping[str, Any]) -> list[str]:
+    """An institute shows in the Research section of each topic, so it needs at least one."""
+    if "topics" not in entry:
+        return []
+    topics = entry["topics"]
+    if not isinstance(topics, list):
+        return ["topics must be a list"]
+    if not topics:
+        return ["topics must list at least one topic"]
+    known = schema["topics"]
+    return [f"topics '{t}' unknown" for t in cast("list[object]", topics) if t not in known]
+
+
+def _collaboration_errors(entry: Mapping[str, Any], company_ids: set[object]) -> list[str]:
+    """A collaboration is verified by its https source and points to an existing company."""
+    collabs = cast("object", entry.get("collaborations", []))
+    items = cast("list[object]", collabs) if isinstance(collabs, list) else None
+    if items is None or not all(isinstance(c, dict) for c in items):
+        return ["collaborations must be a list of {company, source, note} objects"]
+    errors: list[str] = []
+    for collab in cast("list[dict[str, Any]]", items):
+        errors += [f"collaboration missing '{f}'" for f in ("company", "source") if f not in collab]
+        if "company" in collab and not _is_company(collab["company"], company_ids):
+            errors.append(f"collaboration company '{collab['company']}' is not a company id")
+        if "source" in collab and not _is_https(collab["source"]):
+            errors.append(f"collaboration source '{collab['source']}' is not an https URL")
+    return errors
 
 
 def validate(data: Any, schema: Mapping[str, Any]) -> list[str]:
@@ -143,5 +177,6 @@ def validate(data: Any, schema: Mapping[str, Any]) -> list[str]:
         seen.add(fields.get("id"))
         messages = _entry_errors(fields, schema) + _type_errors(fields)
         messages += _funding_errors(fields, schema) + _portfolio_errors(fields, company_ids)
+        messages += _topic_errors(fields, schema) + _collaboration_errors(fields, company_ids)
         errors += [f"{label}: {message}" for message in messages]
     return errors

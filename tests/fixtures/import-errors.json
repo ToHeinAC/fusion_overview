@@ -236,6 +236,99 @@
         "unit": "M",
         "usd_m": 0
       }
+    },
+    {
+      "id": "topic-unknown",
+      "name": "Test",
+      "kind": "institute",
+      "region": "europe",
+      "country": "DE",
+      "city": "Karlsruhe",
+      "description": "A synthetic entry.",
+      "website": "https://example.org",
+      "checked": "2026-11-30",
+      "topics": [
+        "magnets"
+      ]
+    },
+    {
+      "id": "topics-empty",
+      "name": "Test",
+      "kind": "institute",
+      "region": "europe",
+      "country": "DE",
+      "city": "Karlsruhe",
+      "description": "A synthetic entry.",
+      "website": "https://example.org",
+      "checked": "2026-11-30",
+      "topics": []
+    },
+    {
+      "id": "topics-not-list",
+      "name": "Test",
+      "kind": "institute",
+      "region": "europe",
+      "country": "DE",
+      "city": "Karlsruhe",
+      "description": "A synthetic entry.",
+      "website": "https://example.org",
+      "checked": "2026-11-30",
+      "topics": "diagnostics"
+    },
+    {
+      "id": "collab-bad",
+      "name": "Test",
+      "kind": "institute",
+      "region": "europe",
+      "country": "DE",
+      "city": "Karlsruhe",
+      "description": "A synthetic entry.",
+      "website": "https://example.org",
+      "checked": "2026-11-30",
+      "topics": [
+        "diagnostics"
+      ],
+      "collaborations": [
+        {
+          "company": "nope",
+          "source": "http://example.org",
+          "note": "Synthetic"
+        }
+      ]
+    },
+    {
+      "id": "collab-not-list",
+      "name": "Test",
+      "kind": "institute",
+      "region": "europe",
+      "country": "DE",
+      "city": "Karlsruhe",
+      "description": "A synthetic entry.",
+      "website": "https://example.org",
+      "checked": "2026-11-30",
+      "topics": [
+        "diagnostics"
+      ],
+      "collaborations": "proxima-fusion"
+    },
+    {
+      "id": "collab-missing",
+      "name": "Test",
+      "kind": "institute",
+      "region": "europe",
+      "country": "DE",
+      "city": "Karlsruhe",
+      "description": "A synthetic entry.",
+      "website": "https://example.org",
+      "checked": "2026-11-30",
+      "topics": [
+        "diagnostics"
+      ],
+      "collaborations": [
+        {
+          "note": "Synthetic"
+        }
+      ]
     }
   ]
 }
