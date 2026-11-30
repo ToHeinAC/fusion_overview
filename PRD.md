@@ -192,7 +192,9 @@ screenshot (the `run` skill) and reported.
 - **Dependencies:** M1, M3.
 
 ### M5 — Export, import, saved edits
-- **Status:** planned
+- **Status:** done (verified by: `tests/test_fusion_data.py`; page check gives the same
+  messages as `validate` on the fixture, run in Node 2026-11-30; [eye] checked in the browser by
+  the user 2026-11-30)
 - **Deliverable:** Export JSON, Import JSON and Reset to built-in data buttons; imported data kept
   in `localStorage` and validated in the page against `fusion-schema`.
 - **Acceptance criteria:**
