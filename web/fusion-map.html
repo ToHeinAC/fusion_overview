@@ -235,7 +235,7 @@ body {
 
 <main id="view-map" role="tabpanel" aria-labelledby="tab-map">
   <fieldset class="filters" id="filters">
-    <legend class="sr-only">Show approaches</legend>
+    <legend class="sr-only">Show on map</legend>
     <label><input type="checkbox" name="approach" value="tokamak" checked> Tokamak</label>
     <label><input type="checkbox" name="approach" value="stellarator" checked> Stellarator</label>
     <label><input type="checkbox" name="approach" value="icf" checked> ICF</label>
@@ -1464,10 +1464,12 @@ body {
   }
 
   function openDrawer(id) {
+    const previous = byId.get(openId);
     dotFor(openId)?.classList.remove("is-open");
     openId = id;
-    if (dotFor(id)) dotFor(id).classList.add("is-open");
-    else render(); // a company filtered out by its approach: draw its dot while open
+    // A company filtered out by its approach has a dot only while it is open: redraw to add or drop it.
+    if (dotFor(id) && (!previous || filterShows(previous))) dotFor(id).classList.add("is-open");
+    else render();
     drawer.replaceChildren(...drawerContent(byId.get(id)));
     drawer.hidden = false;
     drawer.querySelector(".close").focus();

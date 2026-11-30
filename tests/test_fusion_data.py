@@ -197,6 +197,12 @@ def test_investor_in_existing_company_is_valid(schema: Any) -> None:
     assert validate(investor_data(["test-co"]), schema) == []
 
 
+def test_investor_needs_invests_in(schema: Any) -> None:
+    data = investor_data(["test-co"])
+    del data["entries"][-1]["invests_in"]
+    assert validate(data, schema) == ["Entry 'test-vc': missing field 'invests_in'"]
+
+
 @pytest.mark.parametrize(
     ("invests_in", "error"),
     [
