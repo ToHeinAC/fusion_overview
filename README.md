@@ -50,8 +50,13 @@ Outside Europe (updated 2026-11-30): 36 entries.
 | Americas (20) | DIII-D, National Ignition Facility, NSTX-U (rebuild), Z Pulsed Power Facility, OMEGA, HSX, WHAM, SCR-1 (Costa Rica) | Commonwealth Fusion Systems, Helion, TAE Technologies, Zap Energy, General Fusion, Pacific Fusion, Type One Energy, Thea Energy, Realta Fusion, Xcimer Energy, Inertia Enterprises, Avalanche Energy |
 | Asia & Middle East (16) | EAST, BEST, HL-3, JT-60SA, KSTAR, LHD (shut down 2025), QUEST, SST-1, ADITYA-U, KTM (Kazakhstan) | Energy Singularity, ENN, Startorus Fusion, Helical Fusion, OpenStar Technologies (New Zealand), nT-Tao (Israel) |
 
-Coming next ([PRD.md](PRD.md)): venture investors (M4), export/import (M5), a company table ranked
-by funding (M6) and research institutes by engineering topic (M7).
+VC firms (12, off by default; tick "VC firms" to show them as diamonds): Breakthrough Energy
+Ventures, Lowercarbon Capital, Khosla Ventures, Prelude Ventures, Future Ventures, Lightspeed
+Venture Partners, General Catalyst (Americas); Cherry Ventures, Balderton Capital, Plural,
+Earlybird, Hedosophia (Europe). A firm's drawer lists its portfolio companies, each with a source.
+
+Coming next ([PRD.md](PRD.md)): export/import (M5), a company table ranked by funding (M6) and
+research institutes by engineering topic (M7).
 
 ## Technical design
 

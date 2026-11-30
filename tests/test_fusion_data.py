@@ -170,7 +170,7 @@ def test_position_off_the_visible_map_is_rejected(schema: Any, lat: float) -> No
 
 
 def test_investor_needs_position(schema: Any) -> None:
-    data = data_with(kind="investor", invests_in=["test-tokamak"], lat=None)
+    data = data_with(kind="investor", invests_in=[], lat=None)
     assert validate(data, schema) == ["Entry 'test-tokamak': missing field 'lat'"]
 
 
@@ -180,3 +180,36 @@ def test_malformed_top_level(schema: Any) -> None:
         "updated 'today' is not a date (YYYY-MM-DD)",
         "Entry #1: not an object",
     ]
+
+
+def investor_data(invests_in: Any) -> dict[str, Any]:
+    """The synthetic device, a company `test-co` and an investor `test-vc` with ``invests_in``."""
+    data = data_with()
+    company = {**DEVICE, "id": "test-co", "kind": "company", "flagship": "X-1"}
+    investor = {**DEVICE, "id": "test-vc", "kind": "investor", "invests_in": invests_in}
+    for key in ("approach", "status"):
+        investor.pop(key)
+    data["entries"] += [company, investor]
+    return data
+
+
+def test_investor_in_existing_company_is_valid(schema: Any) -> None:
+    assert validate(investor_data(["test-co"]), schema) == []
+
+
+@pytest.mark.parametrize(
+    ("invests_in", "error"),
+    [
+        (["test-co", "nope"], "Entry 'test-vc': invests_in 'nope' is not a company id"),
+        (["test-tokamak"], "Entry 'test-vc': invests_in 'test-tokamak' is not a company id"),
+        ("test-co", "Entry 'test-vc': invests_in must be a list of company ids"),
+    ],
+)
+def test_invests_in_must_name_existing_companies(schema: Any, invests_in: Any, error: str) -> None:
+    assert validate(investor_data(invests_in), schema) == [error]
+
+
+def test_shipped_investors(shipped: Any) -> None:
+    investors = [e for e in shipped["entries"] if e["kind"] == "investor"]
+    assert len(investors) >= 5
+    assert all(e["invests_in"] and e.get("sources") for e in investors)

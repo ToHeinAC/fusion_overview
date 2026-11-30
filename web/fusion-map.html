@@ -134,9 +134,9 @@ body {
 /* Status shapes, shared by map, legend and drawer. Kind sets the color. */
 .k-device { --c: var(--color-primary); }
 .k-company { --c: var(--color-accent); }
-.k-neutral { --c: var(--color-foreground); }
+.k-neutral, .k-investor { --c: var(--color-foreground); }
 .swatch { fill: var(--c); }
-.s-operating { fill: var(--c); stroke: var(--color-card); stroke-width: 1.5; }
+.s-operating, .s-investor { fill: var(--c); stroke: var(--color-card); stroke-width: 1.5; }
 .s-shut-down { fill: var(--color-muted-foreground); stroke: var(--color-card); stroke-width: 1.5; }
 .slash { stroke: var(--color-card); stroke-width: 1.75; stroke-linecap: round; }
 .s-under-construction { fill: var(--color-card); stroke: var(--c); stroke-width: 2.5; }
@@ -160,6 +160,7 @@ body {
   border-top: 1px solid var(--color-border); font-size: 13px;
 }
 .legend li { display: inline-flex; align-items: center; gap: 6px; }
+.legend li[hidden] { display: none; }
 .legend .legend-title { margin: 0; }
 .legend .legend-title:not(:first-child) { margin-left: var(--space-sm); }
 .icon { flex: none; width: 16px; height: 16px; overflow: visible; }
@@ -199,8 +200,13 @@ body {
 .milestones li { display: grid; grid-template-columns: 44px 1fr; gap: var(--space-sm); }
 .year { font-family: var(--font-heading); font-weight: 600; }
 .drawer .links { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); padding: 0; list-style: none; }
-.drawer a { color: var(--color-primary); text-underline-offset: 2px; }
-.drawer a:hover { text-decoration-thickness: 2px; }
+.drawer a, .linkish { color: var(--color-primary); text-underline-offset: 2px; }
+.drawer a:hover, .linkish:hover { text-decoration-thickness: 2px; }
+.linkish {
+  padding: 0; font: inherit; text-align: left; text-decoration: underline;
+  background: none; border: 0; cursor: pointer;
+}
+.drawer .portfolio li { margin-bottom: 2px; }
 .checked { margin: 0; font-size: 13px; color: var(--color-muted-foreground); }
 
 .footer { margin: 0; padding: 0 var(--space-lg) var(--space-md); font-size: 13px; color: var(--color-muted-foreground); }
@@ -234,7 +240,7 @@ body {
     <label><input type="checkbox" name="approach" value="stellarator" checked> Stellarator</label>
     <label><input type="checkbox" name="approach" value="icf" checked> ICF</label>
     <label><input type="checkbox" name="approach" value="other" checked> Other</label>
-    <label class="is-disabled" title="Coming in a later version"><input type="checkbox" disabled> VC firms</label>
+    <label><input type="checkbox" name="vc"> VC firms</label>
   </fieldset>
 
   <div class="layout">
@@ -1047,6 +1053,154 @@ body {
         "https://www.utilitydive.com/press-release/20260921-nt-tao-and-orion-nuclear-energy-corporation-announce-strategic-collaboratio/"
       ],
       "checked": "2026-11-30"
+    },
+    {
+      "id": "breakthrough-energy-ventures", "name": "Breakthrough Energy Ventures", "kind": "investor", "region": "americas",
+      "country": "US", "city": "Kirkland", "lat": 47.681, "lon": -122.209,
+      "invests_in": ["commonwealth-fusion-systems", "zap-energy", "type-one-energy", "xcimer-energy", "pacific-fusion"],
+      "description": "Climate-tech venture fund founded by Bill Gates; one of the most active fusion backers, across tokamak, Z-pinch, stellarator and pulser approaches.",
+      "website": "https://www.breakthroughenergy.org",
+      "sources": [
+        "https://cfs.energy/news-and-media/commonwealth-fusion-systems-closes-1-8-billion-series-b-round",
+        "https://techcrunch.com/2022/06/22/zap-energy-nets-160m-series-c-to-advance-its-lightning-in-a-bottle-fusion-tech/",
+        "https://techcrunch.com/2024/07/30/bill-gates-backed-type-one-energy-lands-massive-seed-extension-to-commercialize-fusion-power",
+        "https://www.orrick.com/en/News/2024/06/Accelerating-the-Deployment-of-Fusion-Energy-Xcimer-Energy-Inc-Raises-100-Million",
+        "https://www.powermag.com/bills-gates-energy-group-former-google-ceo-investing-in-pacific-fusion-startup/"
+      ],
+      "checked": "2026-11-30"
+    },
+    {
+      "id": "lowercarbon-capital", "name": "Lowercarbon Capital", "kind": "investor", "region": "americas",
+      "country": "US", "city": "Jackson", "lat": 43.48, "lon": -110.762,
+      "invests_in": ["commonwealth-fusion-systems", "zap-energy", "avalanche-energy", "thea-energy", "xcimer-energy", "pacific-fusion", "renaissance-fusion"],
+      "description": "Climate venture firm co-founded by Chris and Crystal Sacca, with a dedicated fusion fund and the broadest fusion portfolio of any VC.",
+      "website": "https://lowercarbon.com",
+      "sources": [
+        "https://cfs.energy/news-and-media/commonwealth-fusion-systems-closes-1-8-billion-series-b-round",
+        "https://techcrunch.com/2022/06/22/zap-energy-nets-160m-series-c-to-advance-its-lightning-in-a-bottle-fusion-tech/",
+        "https://www.avalanchefusion.com/news-release/avalanche-energy-achieves-record-200kv-electrostatic-fusion-milestone-and-closes-40-million-series-a-funding-round",
+        "https://techcrunch.com/2024/02/08/thea-energy-series-a/amp/",
+        "https://www.orrick.com/en/News/2024/06/Accelerating-the-Deployment-of-Fusion-Energy-Xcimer-Energy-Inc-Raises-100-Million",
+        "https://www.powermag.com/bills-gates-energy-group-former-google-ceo-investing-in-pacific-fusion-startup/",
+        "https://techcrunch.com/2025/03/06/renaissance-fusion-raises-e32m-to-radically-simplify-complex-fusion-reactors"
+      ],
+      "checked": "2026-11-30"
+    },
+    {
+      "id": "khosla-ventures", "name": "Khosla Ventures", "kind": "investor", "region": "americas",
+      "country": "US", "city": "Menlo Park", "lat": 37.453, "lon": -122.182,
+      "invests_in": ["commonwealth-fusion-systems", "realta-fusion"],
+      "description": "Silicon Valley venture firm founded by Vinod Khosla; early backer of Commonwealth Fusion Systems and seed lead of Realta Fusion.",
+      "website": "https://www.khoslaventures.com",
+      "sources": [
+        "https://cfs.energy/news-and-media/commonwealth-fusion-systems-closes-1-8-billion-series-b-round",
+        "https://techcrunch.com/2025/05/13/realta-fusion-taps-36m-in-fresh-funds-for-its-fusion-in-a-bottle-reactor"
+      ],
+      "checked": "2026-11-30"
+    },
+    {
+      "id": "prelude-ventures", "name": "Prelude Ventures", "kind": "investor", "region": "americas",
+      "country": "US", "city": "San Francisco", "lat": 37.775, "lon": -122.419,
+      "invests_in": ["thea-energy", "xcimer-energy"],
+      "description": "Climate-focused venture firm; led Thea Energy's Series A and backs laser-fusion developer Xcimer Energy.",
+      "website": "https://www.preludeventures.com",
+      "sources": [
+        "https://techcrunch.com/2024/02/08/thea-energy-series-a/amp/",
+        "https://www.orrick.com/en/News/2024/06/Accelerating-the-Deployment-of-Fusion-Energy-Xcimer-Energy-Inc-Raises-100-Million"
+      ],
+      "checked": "2026-11-30"
+    },
+    {
+      "id": "future-ventures", "name": "Future Ventures", "kind": "investor", "region": "americas",
+      "country": "US", "city": "Los Altos", "lat": 37.385, "lon": -122.114,
+      "invests_in": ["commonwealth-fusion-systems", "realta-fusion"],
+      "description": "Deep-tech venture firm of Steve Jurvetson and Maryanna Saenko; long-time Commonwealth Fusion Systems investor and Series A lead of Realta Fusion.",
+      "website": "https://future.ventures",
+      "sources": [
+        "https://cfs.energy/news-and-media/commonwealth-fusion-systems-closes-1-8-billion-series-b-round",
+        "https://techcrunch.com/2025/05/13/realta-fusion-taps-36m-in-fresh-funds-for-its-fusion-in-a-bottle-reactor"
+      ],
+      "checked": "2026-11-30"
+    },
+    {
+      "id": "lightspeed-venture-partners", "name": "Lightspeed Venture Partners", "kind": "investor", "region": "americas",
+      "country": "US", "city": "Menlo Park", "lat": 37.453, "lon": -122.182,
+      "invests_in": ["helion", "proxima-fusion"],
+      "description": "Global multi-stage venture firm; backs Helion in the US and Proxima Fusion in Europe.",
+      "website": "https://lsvp.com",
+      "sources": [
+        "https://www.helionenergy.com/newsroom/helion-announces-425m-series-f-investment-to-scale-commercialized-fusion-power",
+        "https://proximafusion.com/press-news/proxima-fusion-raises-eu130m-series-a-to-build-worlds-first-stellarator-based-fusion-power-plant-in-the-2030s"
+      ],
+      "checked": "2026-11-30"
+    },
+    {
+      "id": "general-catalyst", "name": "General Catalyst", "kind": "investor", "region": "americas",
+      "country": "US", "city": "Cambridge", "lat": 42.373, "lon": -71.11,
+      "invests_in": ["pacific-fusion"],
+      "description": "Multi-stage venture and growth firm; led Pacific Fusion's milestone-based Series A.",
+      "website": "https://www.generalcatalyst.com",
+      "sources": [
+        "https://www.generalcatalyst.com/stories/our-investment-in-pacific-fusion",
+        "https://www.powermag.com/bills-gates-energy-group-former-google-ceo-investing-in-pacific-fusion-startup/"
+      ],
+      "checked": "2026-11-30"
+    },
+    {
+      "id": "cherry-ventures", "name": "Cherry Ventures", "kind": "investor", "region": "europe",
+      "country": "DE", "city": "Berlin", "lat": 52.52, "lon": 13.405,
+      "invests_in": ["proxima-fusion"],
+      "description": "Berlin-based early-stage venture firm; co-led Proxima Fusion's Series A and backed its later rounds.",
+      "website": "https://www.cherry.vc",
+      "sources": [
+        "https://proximafusion.com/press-news/proxima-fusion-raises-eu130m-series-a-to-build-worlds-first-stellarator-based-fusion-power-plant-in-the-2030s"
+      ],
+      "checked": "2026-11-30"
+    },
+    {
+      "id": "balderton-capital", "name": "Balderton Capital", "kind": "investor", "region": "europe",
+      "country": "GB", "city": "London", "lat": 51.507, "lon": -0.128,
+      "invests_in": ["proxima-fusion"],
+      "description": "London-based European venture firm; co-led Proxima Fusion's Series A and backed its later rounds.",
+      "website": "https://www.balderton.com",
+      "sources": [
+        "https://proximafusion.com/press-news/proxima-fusion-raises-eu130m-series-a-to-build-worlds-first-stellarator-based-fusion-power-plant-in-the-2030s"
+      ],
+      "checked": "2026-11-30"
+    },
+    {
+      "id": "plural", "name": "Plural", "kind": "investor", "region": "europe",
+      "country": "GB", "city": "London", "lat": 51.507, "lon": -0.128,
+      "invests_in": ["proxima-fusion", "marvel-fusion"],
+      "description": "Founder-led European venture platform; backs both German fusion start-ups Proxima Fusion and Marvel Fusion.",
+      "website": "https://www.pluralplatform.com",
+      "sources": [
+        "https://proximafusion.com/press-news/proxima-fusion-raises-eu130m-series-a-to-build-worlds-first-stellarator-based-fusion-power-plant-in-the-2030s",
+        "https://b2venture.vc/stories/marvel-fusion-raises-more-than-eu60-million-seriess-b"
+      ],
+      "checked": "2026-11-30"
+    },
+    {
+      "id": "earlybird", "name": "Earlybird Venture Capital", "kind": "investor", "region": "europe",
+      "country": "DE", "city": "Berlin", "lat": 52.52, "lon": 13.405,
+      "invests_in": ["marvel-fusion"],
+      "description": "Berlin-based European venture firm; led Marvel Fusion's Series A and remains an investor.",
+      "website": "https://earlybird.com",
+      "sources": [
+        "https://b2venture.vc/stories/marvel-fusion-raises-more-than-eu60-million-seriess-b"
+      ],
+      "checked": "2026-11-30"
+    },
+    {
+      "id": "hedosophia", "name": "Hedosophia", "kind": "investor", "region": "europe",
+      "country": "GB", "city": "London", "lat": 51.507, "lon": -0.128,
+      "invests_in": ["xcimer-energy"],
+      "description": "London-based growth and venture investor co-founded by Ian Osborne; led Xcimer Energy's Series A.",
+      "website": "https://www.hedosophia.com",
+      "sources": [
+        "https://www.orrick.com/en/News/2024/06/Accelerating-the-Deployment-of-Fusion-Energy-Xcimer-Energy-Inc-Raises-100-Million"
+      ],
+      "checked": "2026-11-30"
     }
   ]
 }
@@ -1075,7 +1229,7 @@ body {
   const PAN_STEP = 0.1; // share of the visible width/height per arrow key
   const DRAG_PX = 4; // pointer movement below this is a click, not a drag
   const LABEL = {
-    kind: { device: "Public machine", company: "Company" },
+    kind: { device: "Public machine", company: "Company", investor: "VC firm" },
     approach: { tokamak: "Tokamak", stellarator: "Stellarator", icf: "Inertial confinement (ICF)", other: "Other" },
     status: { operating: "Operating", "under-construction": "Under construction", planned: "Planned", "shut-down": "Shut down" },
   };
@@ -1116,7 +1270,13 @@ body {
 
   // Status by shape, kind by color: the same symbol on map, legend and drawer.
   // Shut down also gets a slash, so it doesn't differ from operating by color alone.
+  // VC firms have no status: a filled diamond.
   function symbol(parent, kind, status, cx, cy, r) {
+    if (kind === "investor") {
+      const d = r * 1.25;
+      const points = `${cx},${cy - d} ${cx + d},${cy} ${cx},${cy + d} ${cx - d},${cy}`;
+      return svgEl("polygon", { points, class: "sym k-investor s-investor" }, parent);
+    }
     const circle = svgEl("circle", { cx, cy, r, class: `sym k-${kind} s-${status}` }, parent);
     if (status === "shut-down") {
       const d = r * 0.6;
@@ -1131,14 +1291,20 @@ body {
     return box;
   }
 
-  // Devices and companies whose approach checkbox is on, sorted by name.
+  const vcBox = document.querySelector('input[name="vc"]');
+
+  // Devices and companies by their approach checkbox, VC firms by "VC firms".
+  function filterShows(e) {
+    if (e.kind === "investor") return vcBox.checked;
+    if (e.kind !== "device" && e.kind !== "company") return false;
+    return document.querySelector(`input[name="approach"][value="${e.approach}"]`)?.checked ?? false;
+  }
+
+  // The filtered entries plus the open one (a company opened from a portfolio list shows
+  // even when its approach is off), sorted by name.
   function visibleEntries() {
-    const shown = new Set(
-      [...document.querySelectorAll('input[name="approach"]:checked')].map((i) => i.value)
-    );
     return data.entries
-      .filter((e) => e.kind === "device" || e.kind === "company")
-      .filter((e) => shown.has(e.approach))
+      .filter((e) => filterShows(e) || e.id === openId)
       .sort((a, b) => a.name.localeCompare(b.name));
   }
 
@@ -1193,7 +1359,7 @@ body {
         svgEl("line", { class: "leader", x1: it.x, y1: it.y, x2: it.sx, y2: it.sy }, leaders);
         svgEl("circle", { class: "true-pos", cx: it.x, cy: it.y, r: 1.5 * k }, leaders);
       }
-      const label = `${it.e.name}, ${LABEL.kind[it.e.kind]}, ${LABEL.status[it.e.status]}`;
+      const label = [it.e.name, LABEL.kind[it.e.kind], LABEL.status[it.e.status]].filter(Boolean).join(", ");
       const dot = svgEl("g", {
         class: it.e.id === openId ? "dot is-open" : "dot",
         transform: `translate(${it.sx} ${it.sy}) scale(${k})`,
@@ -1242,6 +1408,16 @@ body {
     return [htmlEl("dt", { textContent: term }), htmlEl("dd", {}, ...value)];
   }
 
+  // Portfolio companies as buttons that open the company's own drawer.
+  function portfolioList(ids) {
+    const companies = ids.map((id) => byId.get(id)).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name));
+    return htmlEl("ul", { className: "portfolio" }, ...companies.map((c) => {
+      const button = htmlEl("button", { className: "linkish", type: "button", textContent: c.name });
+      button.addEventListener("click", () => openDrawer(c.id));
+      return htmlEl("li", {}, button);
+    }));
+  }
+
   function drawerContent(e) {
     const closeIcon = svgEl("svg", { viewBox: "0 0 24 24", width: 20, height: 20, "aria-hidden": "true",
       fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round" });
@@ -1251,8 +1427,8 @@ body {
 
     const facts = htmlEl("dl", { className: "facts" },
       ...(e.flagship ? fact("Flagship", e.flagship) : []),
-      ...fact("Approach", LABEL.approach[e.approach]),
-      ...fact("Status", icon(e.kind, e.status), LABEL.status[e.status]),
+      ...(e.approach ? fact("Approach", LABEL.approach[e.approach]) : []),
+      ...(e.status ? fact("Status", icon(e.kind, e.status), LABEL.status[e.status]) : []),
       ...fact("Location", `${e.city}, ${countryName(e.country)}`),
       ...(e.operator ? fact("Operator", e.operator) : []));
 
@@ -1268,6 +1444,7 @@ body {
       ? section("Milestones", htmlEl("ul", { className: "milestones" }, ...e.milestones.map((m) =>
           htmlEl("li", {}, htmlEl("span", { className: "year", textContent: m.year }), htmlEl("span", { textContent: m.goal })))))
       : null;
+    const portfolio = e.invests_in?.length ? section("Portfolio", portfolioList(e.invests_in)) : null;
 
     return [
       htmlEl("div", { className: "drawer-head" },
@@ -1280,6 +1457,7 @@ body {
       htmlEl("p", { className: "desc", textContent: e.description }),
       topics,
       milestones,
+      portfolio,
       section("Links", links),
       htmlEl("p", { className: "checked", textContent: `Facts checked ${e.checked}` }),
     ].filter(Boolean);
@@ -1288,7 +1466,8 @@ body {
   function openDrawer(id) {
     dotFor(openId)?.classList.remove("is-open");
     openId = id;
-    dotFor(id)?.classList.add("is-open");
+    if (dotFor(id)) dotFor(id).classList.add("is-open");
+    else render(); // a company filtered out by its approach: draw its dot while open
     drawer.replaceChildren(...drawerContent(byId.get(id)));
     drawer.hidden = false;
     drawer.querySelector(".close").focus();
@@ -1298,9 +1477,11 @@ body {
     if (openId === null) return;
     const dot = dotFor(openId);
     dot?.classList.remove("is-open");
+    const filteredOut = !filterShows(byId.get(openId));
     openId = null;
     drawer.hidden = true;
-    if (returnFocus) dot?.focus();
+    if (filteredOut) render(); // its dot was only drawn while open
+    if (returnFocus) (filteredOut ? svg : dot)?.focus();
   }
 
   markers.addEventListener("click", (ev) => {
@@ -1332,9 +1513,12 @@ body {
   document.addEventListener("keydown", (ev) => {
     if (ev.key === "Escape" && openId !== null) closeDrawer(true);
   });
-  document.getElementById("filters").addEventListener("change", () => {
+  // Unchecking the box that hides the open entry closes its drawer.
+  document.getElementById("filters").addEventListener("change", (ev) => {
     const open = byId.get(openId);
-    if (open && !visibleEntries().includes(open)) closeDrawer(false);
+    const hidesOpen = open?.kind === "investor" ? ev.target === vcBox : ev.target.value === open?.approach;
+    if (open && hidesOpen && !ev.target.checked) closeDrawer(false);
+    legendVc.hidden = !vcBox.checked;
     render();
   });
 
@@ -1452,6 +1636,9 @@ body {
   zoomReset.addEventListener("click", () => setView(VB));
   // shortcut: no two-finger touch pinch (phones are a non-goal); add if touch use matters.
 
+  // The diamond's legend item shows only while VC firms are on the map.
+  const legendVc = htmlEl("li", { hidden: true }, icon("investor"), "VC firm");
+
   function legend() {
     const list = document.getElementById("legend");
     // Status is shown by shape (in neutral ink), kind by colour (as a swatch): one symbol per meaning.
@@ -1465,6 +1652,8 @@ body {
       svgEl("rect", { class: `swatch k-${kind}`, x: 2, y: 2, width: 12, height: 12, rx: 3 }, swatch);
       list.append(htmlEl("li", {}, swatch, text));
     }
+    legendVc.hidden = !vcBox.checked; // a browser may restore the box on reload
+    list.append(legendVc);
     const line = svgEl("svg", { class: "icon", viewBox: "0 0 16 16", "aria-hidden": "true" });
     svgEl("line", { class: "leader", x1: 2, y1: 14, x2: 14, y2: 2 }, line);
     svgEl("circle", { class: "true-pos", cx: 2, cy: 14, r: 1.5 }, line);

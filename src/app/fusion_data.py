@@ -62,6 +62,14 @@ def _entry_errors(entry: Mapping[str, Any], schema: Mapping[str, Any]) -> list[s
     return errors
 
 
+def _portfolio_errors(entry: Mapping[str, Any], company_ids: set[object]) -> list[str]:
+    portfolio = entry.get("invests_in", [])
+    if not isinstance(portfolio, list):
+        return ["invests_in must be a list of company ids"]
+    ids = cast("list[object]", portfolio)
+    return [f"invests_in '{i}' is not a company id" for i in ids if i not in company_ids]
+
+
 def validate(data: Any, schema: Mapping[str, Any]) -> list[str]:
     """Return one message per rule violation in ``data``; an empty list means valid.
 
@@ -75,6 +83,8 @@ def validate(data: Any, schema: Mapping[str, Any]) -> list[str]:
         errors.append(f"updated '{top.get('updated')}' is not a date (YYYY-MM-DD)")
 
     seen: set[object] = set()
+    entries = [cast("dict[str, Any]", e) for e in top["entries"] if isinstance(e, dict)]
+    company_ids: set[object] = {e.get("id") for e in entries if e.get("kind") == "company"}
     for number, entry in enumerate(top["entries"], start=1):
         if not isinstance(entry, dict):
             errors.append(f"Entry #{number}: not an object")
@@ -84,5 +94,6 @@ def validate(data: Any, schema: Mapping[str, Any]) -> list[str]:
         if fields.get("id") in seen:
             errors.append(f"{label}: duplicate id")
         seen.add(fields.get("id"))
-        errors += [f"{label}: {message}" for message in _entry_errors(fields, schema)]
+        messages = _entry_errors(fields, schema) + _portfolio_errors(fields, company_ids)
+        errors += [f"{label}: {message}" for message in messages]
     return errors
