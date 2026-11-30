@@ -218,7 +218,8 @@ screenshot (the `run` skill) and reported.
 - **Dependencies:** M1.
 
 ### M6 — Companies tab with funding ranking
-- **Status:** planned
+- **Status:** done (verified by: `tests/test_fusion_data.py`; [eye] checked in the browser by
+  the user 2026-11-30; funding seed data accepted by the user 2026-11-30)
 - **Deliverable:** Companies tab with a table of all `company` entries from every region.
   Layout (chosen):
   ```
