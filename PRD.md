@@ -177,7 +177,8 @@ screenshot (the `run` skill) and reported.
 - **Dependencies:** M1, M2.
 
 ### M4 — VC firms layer
-- **Status:** planned
+- **Status:** done (verified by: `tests/test_fusion_data.py`; [eye] not run in a browser,
+  accepted by the user 2026-11-30 together with the seed data)
 - **Deliverable:** `investor` entries (seed: the most prominent fusion investors) as diamonds on
   the map, behind the "VC firms" checkbox, off by default.
 - **Acceptance criteria:**
