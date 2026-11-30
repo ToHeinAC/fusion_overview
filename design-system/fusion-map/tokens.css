@@ -8,22 +8,22 @@
 
 /* === SEMANTIC === */
 :root {
-  --color-primary: #1E40AF;
+  --color-primary: #0F766E;
   --color-on-primary: #FFFFFF;
-  --color-secondary: #3B82F6;
+  --color-secondary: #14B8A6;
   --color-on-secondary: #000000;
-  --color-accent: #D97706;
-  --color-on-accent: #000000;
-  --color-background: #F8FAFC;
-  --color-foreground: #1E3A8A;
+  --color-accent: #C026D3;
+  --color-on-accent: #FFFFFF;
+  --color-background: #F5F7F7;
+  --color-foreground: #1D2327;
   --color-card: #FFFFFF;
-  --color-card-foreground: #1E3A8A;
-  --color-muted: #E9EEF6;
-  --color-muted-foreground: #475569;
-  --color-border: #DBEAFE;
+  --color-card-foreground: #1D2327;
+  --color-muted: #E8EDED;
+  --color-muted-foreground: #4B5563;
+  --color-border: #D5DEDE;
   --color-destructive: #DC2626;
   --color-on-destructive: #FFFFFF;
-  --color-ring: #1E40AF;
+  --color-ring: #0F766E;
   --font-heading: "Fira Code", monospace;
   --font-body: "Fira Sans", sans-serif;
   --space-xs: 4px;
@@ -33,6 +33,9 @@
   --space-xl: 32px;
   --space-2xl: 48px;
   --space-3xl: 64px;
+  --map-sea: #E1EAEA;
+  --map-land: #FFFFFF;
+  --map-land-stroke: rgba(15, 118, 110, 0.35);
 }
 
 /* === COMPONENTS === */

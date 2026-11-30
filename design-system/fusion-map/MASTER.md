@@ -22,24 +22,33 @@ Token files are master-level only; `--page` overrides do not emit tokens.
 
 | Role | Hex | CSS Variable |
 |------|-----|--------------|
-| Primary | `#1E40AF` | `--color-primary` |
+| Primary | `#0F766E` | `--color-primary` |
 | On Primary | `#FFFFFF` | `--color-on-primary` |
-| Secondary | `#3B82F6` | `--color-secondary` |
+| Secondary | `#14B8A6` | `--color-secondary` |
 | On Secondary | `#000000` | `--color-on-secondary` |
-| Accent/CTA | `#D97706` | `--color-accent` |
-| On Accent/CTA | `#000000` | `--color-on-accent` |
-| Background | `#F8FAFC` | `--color-background` |
-| Foreground | `#1E3A8A` | `--color-foreground` |
+| Accent/CTA | `#C026D3` | `--color-accent` |
+| On Accent/CTA | `#FFFFFF` | `--color-on-accent` |
+| Background | `#F5F7F7` | `--color-background` |
+| Foreground | `#1D2327` | `--color-foreground` |
 | Card | `#FFFFFF` | `--color-card` |
-| Card Foreground | `#1E3A8A` | `--color-card-foreground` |
-| Muted | `#E9EEF6` | `--color-muted` |
-| Muted Foreground | `#475569` | `--color-muted-foreground` |
-| Border | `#DBEAFE` | `--color-border` |
+| Card Foreground | `#1D2327` | `--color-card-foreground` |
+| Muted | `#E8EDED` | `--color-muted` |
+| Muted Foreground | `#4B5563` | `--color-muted-foreground` |
+| Border | `#D5DEDE` | `--color-border` |
 | Destructive | `#DC2626` | `--color-destructive` |
 | On Destructive | `#FFFFFF` | `--color-on-destructive` |
-| Ring | `#1E40AF` | `--color-ring` |
+| Ring | `#0F766E` | `--color-ring` |
 
-**Color Notes:** Blue data + amber highlights [Accent adjusted from #F59E0B]
+**Color Notes:** "Lab" palette, chosen by the user on 2026-11-30 to replace blue + amber: graphite
+text, teal for public machines and the UI chrome, magenta for private companies. All text pairs
+reach at least 4.5:1; teal and magenta stay apart under simulated deuteranopia, protanopia and
+tritanopia (CIELAB ΔE 46, 67, 82).
+
+| Map role | Value | CSS Variable |
+|------|-----|--------------|
+| Sea | `#E1EAEA` | `--map-sea` |
+| Land | `#FFFFFF` | `--map-land` |
+| Borders | `rgba(15, 118, 110, 0.35)` | `--map-land-stroke` |
 
 ### Typography
 
@@ -85,8 +94,8 @@ Token files are master-level only; `--page` overrides do not emit tokens.
 ```css
 /* Primary Button */
 .btn-primary {
-  background: #D97706;
-  color: #000000;
+  background: #C026D3;
+  color: #FFFFFF;
   padding: 12px 24px;
   border-radius: 8px;
   font-weight: 600;
@@ -102,8 +111,8 @@ Token files are master-level only; `--page` overrides do not emit tokens.
 /* Secondary Button */
 .btn-secondary {
   background: transparent;
-  color: #1E40AF;
-  border: 2px solid #1E40AF;
+  color: #0F766E;
+  border: 2px solid #0F766E;
   padding: 12px 24px;
   border-radius: 8px;
   font-weight: 600;
@@ -116,7 +125,7 @@ Token files are master-level only; `--page` overrides do not emit tokens.
 
 ```css
 .card {
-  background: #F8FAFC;
+  background: #F5F7F7;
   border-radius: 12px;
   padding: 24px;
   box-shadow: var(--shadow-md);
@@ -135,16 +144,16 @@ Token files are master-level only; `--page` overrides do not emit tokens.
 ```css
 .input {
   padding: 12px 16px;
-  border: 1px solid #E2E8F0;
+  border: 1px solid #D5DEDE;
   border-radius: 8px;
   font-size: 16px;
   transition: border-color 200ms ease;
 }
 
 .input:focus {
-  border-color: #1E40AF;
+  border-color: #0F766E;
   outline: none;
-  box-shadow: 0 0 0 3px #1E40AF20;
+  box-shadow: 0 0 0 3px #0F766E20;
 }
 ```
 
