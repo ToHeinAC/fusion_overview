@@ -293,8 +293,8 @@ screenshot (the `run` skill) and reported.
 ## 6. Definition of done
 - [ ] M1–M7 done, each with its [test] criteria green and its [eye] criteria reported with a
       screenshot.
-- [ ] `web/fusion-map.html` opens by double-click and works offline (except web fonts).
+- [x] `web/fusion-map.html` opens by double-click and works offline (except web fonts).
 - [ ] Seed data reviewed by the user.
-- [ ] README explains opening the map, Export/Edit/Import, and asking Claude Code for updates.
-- [ ] Natural Earth credited in THIRD_PARTY_NOTICES.md.
-- [ ] `uv run pre-commit run --all-files` passes.
+- [x] README explains opening the map, Export/Edit/Import, and asking Claude Code for updates.
+- [x] Natural Earth credited in THIRD_PARTY_NOTICES.md.
+- [x] `uv run pre-commit run --all-files` passes.
